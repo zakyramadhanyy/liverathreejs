@@ -1,0 +1,24 @@
+---
+import '@fontsource-variable/instrument-sans/wdth.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Head from '../components/Head.astro';
+import { site, ui } from '../content/product';
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <Head title={`${ui.notFound} · ${site.brand}`} description={ui.notFound} index={false} />
+  </head>
+  <body>
+    <main>
+      <h1>{ui.notFound}</h1>
+      <a class="button" href="/">{ui.backHome}</a>
+    </main>
+  </body>
+</html>
+
+<style>
+  main { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 32px; padding: var(--margin); }
+  h1 { font-size: var(--t-judul); font-weight: 500; line-height: 1; letter-spacing: -0.035em; }
+</style>

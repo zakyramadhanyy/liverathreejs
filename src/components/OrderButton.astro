@@ -1,0 +1,19 @@
+---
+import { product, ui } from '../content/product';
+interface Props { label: string; fallback?: string }
+const { label, fallback } = Astro.props;
+const href = product.orderUrl ?? fallback;
+---
+{href ? (
+  <a class="button" href={href}>{label}</a>
+) : (
+  <span class="missing">
+    <button class="button" type="button" disabled>{label}</button>
+    <small>{ui.orderMissing}</small>
+  </span>
+)}
+
+<style>
+  .missing { display: inline-grid; justify-items: center; gap: 8px; }
+  small { font-size: var(--t-mini); opacity: 0.7; }
+</style>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFCDB2">
+<title>Spike: tuang jus</title>
+<style>
+  :root { --persik: #FFCDB2; --espresso: #2E1D12; --kayu: #6B5243; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--persik); color: var(--espresso); font: 400 1.0625rem/1.5 "Instrument Sans", system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; }
+  .screen { height: 100svh; }
+  #pour { height: 350svh; }
+  .copy { position: fixed; left: max(4vw, 20px); bottom: 10svh; max-width: min(46vw, 46rem); pointer-events: none; }
+  h1 { font-size: clamp(2.5rem, 6vw, 6rem); font-weight: 500; line-height: 1; letter-spacing: -.035em; margin-bottom: 16px; text-wrap: balance; }
+  p { color: var(--kayu); }
+  .debug { position: fixed; top: 12px; left: 12px; font: 12px/1.6 ui-monospace, monospace; color: var(--kayu); }
+  .debug label { display: block; }
+  #fallback { position: fixed; inset: auto 20px 40vh; text-align: center; }
+  @media (max-width: 767px) {
+    #pour { height: 280svh; }
+    .copy { bottom: 4svh; max-width: none; right: 20px; }
+    h1 { font-size: 2.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { #pour { height: 100svh; } }
+</style>
+</head>
+<body>
+  <canvas id="stage" role="img" aria-label="Botol 250 ml yang terisi jus jeruk saat halaman digulir"></canvas>
+  <div class="debug">
+    <div>SPIKE. TODO: leher generik, label dan ukuran sementara.</div>
+    <output id="readout">memuat</output>
+    <label><input type="checkbox" id="stream" checked> aliran tuang</label>
+    <label><input type="checkbox" id="parts"> tutup dan label</label>
+  </div>
+  <p id="fallback" hidden>Tampilan 3D tidak bisa dimuat.</p>
+  <main id="pour">
+    <div class="copy">
+      <h1>Diisi sampai ke leher.</h1>
+      <p>250 ml jus, dan busa tipis yang naik sendiri.</p>
+    </div>
+  </main>
+  <div class="screen"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

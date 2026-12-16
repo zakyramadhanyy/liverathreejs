@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+.DS_Store
+# raw assets stay out of the public repo
+*.blend
+*.blend1
+*.psd
+.env*
+__pycache__/

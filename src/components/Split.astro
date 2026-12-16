@@ -1,0 +1,7 @@
+---
+// One span per letter, for the blur-in titles. Screen readers get the plain text.
+interface Props { lines: string[] }
+const { lines } = Astro.props;
+---
+<span class="sr">{lines.join(' ')}</span>
+<span aria-hidden="true">{lines.map((line) => <span class="line">{line.split(' ').map((word, i) => <>{i > 0 && ' '}<span class="word">{[...word].map((c) => <span class="ch">{c}</span>)}</span></>)}</span>)}</span>

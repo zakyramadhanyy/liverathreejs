@@ -1,0 +1,278 @@
+---
+import '@fontsource-variable/instrument-sans/wdth.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Head from '../components/Head.astro';
+import Nav from '../components/Nav.astro';
+import Split from '../components/Split.astro';
+import ScrollHint from '../components/ScrollHint.astro';
+import OrderButton from '../components/OrderButton.astro';
+import { outline } from '../content/outline';
+import { film, product, site, ui } from '../content/product';
+const { hero, dark, fruit, carry, kitchen, shake, dew, peel, cards, steps, posters, order, end } = film;
+const word = site.brand.toUpperCase();
+// Every act is a tall section. Its frame stays on screen while the scroll drives the act.
+// data-t="in, in end, out, out end" inside the act, 0 to 1; data-fx picks how the element enters.
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <Head title={ui.pageTitle} description={ui.pageDescription} />
+    <link rel="preload" as="image" href="/poster.webp" fetchpriority="high" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      // if the main script never arrives, show the plain page
+      setTimeout(() => { if (!window.filmStarted) document.documentElement.classList.remove('js', 'motion'); }, 9000);
+    </script>
+  </head>
+  <body>
+    <div class="loader" aria-hidden="true">
+      <svg viewBox="-60 -90 120 180">
+        <g class="guides"><path d="M-26 -400V400M26 -400V400M-600 -78H600M-600 78H600M0 -400V400M-600 0H600" /></g>
+        <clipPath id="isi-botol"><path d={outline} /></clipPath>
+        <g clip-path="url(#isi-botol)"><rect class="level" x="-30" y="-80" width="60" height="160" /></g>
+        <path class="edge" d={outline} />
+        <g class="knobs">{[[-26, -78], [0, -78], [26, -78], [-26, 0], [26, 0], [-26, 78], [0, 78], [26, 78]].map(([x, y]) => <rect x={x! - 1.6} y={y! - 1.6} width="3.2" height="3.2" />)}</g>
+      </svg>
+    </div>
+
+    <div class="glow" aria-hidden="true"></div>
+    <div class="behind" aria-hidden="true">
+      <p class="huge" data-word>{carry.word}</p>
+    </div>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="edge-light" aria-hidden="true"></div>
+    <Nav />
+
+    <main>
+      <section class="act" data-act="pembuka" style="--len: 1.5; --len-m: 1.4">
+        <span id="awal" class="anchor"></span>
+        <div class="frame hero">
+          <img class="poster" src="/poster.webp" alt="" width="1600" height="1000" fetchpriority="high" />
+          <p class="eyebrow" data-t="-1,-1,.12,.26">{hero.eyebrow}</p>
+          <h1 class="name">{hero.title}</h1>
+          <p class="lead" data-t="-1,-1,.14,.34" data-fx="lines">{hero.body}</p>
+          <div class="glass" data-t="-1,-1,.1,.28">
+            <p>{hero.card.map((l) => <>{l}<br /></>)}</p>
+            <p class="right">{hero.note}<br />{product.volume}</p>
+          </div>
+          <ScrollHint data-t="-1,-1,.08,.2" />
+          <div class="turn" tabindex="0" role="img" aria-label={ui.bottleDescription} data-t="-1,-1,.3,.4"></div>
+        </div>
+      </section>
+
+      <section class="act" data-act="gelap" style="--len: 3; --len-m: 2.4">
+        <span id="buah" class="anchor" style="top: 26%"></span>
+        <div class="frame sides">
+          <h2 class="cap left" data-t="0,.18,.8,.93" data-fx="lines">{dark.title.map((l) => <span class="line">{l}</span>)}</h2>
+          <p class="body right" data-t=".06,.24,.78,.9" data-fx="lines">{dark.body}</p>
+        </div>
+      </section>
+
+      <section class="act" data-act="bahan" style="--len: 4.6; --len-m: 3.8">
+        <div class="frame crown">
+          <div class="stack">
+            <h2 class="big" data-t=".02,.16,.9,.98" data-fx="blur"><Split lines={[fruit.title]} /></h2>
+            <p class="tag" data-t=".14,.22,.9,.97">{fruit.tag}</p>
+          </div>
+          <p class="aside" data-t=".26,.36,.86,.95" data-fx="lines">{fruit.note.map((l) => <span class="line">{l}</span>)}</p>
+        </div>
+      </section>
+
+      <section class="act" data-act="bawa" style="--len: 9.5; --len-m: 7.5">
+        <div class="frame carry">
+          <div class="small" data-t=".05,.1,.83,.88"><p>{carry.eyebrow}</p><p class="docked" data-t=".279,.2805,.83,.88">{carry.word}</p></div>
+          <div class="window" data-window>
+            <span class="pin"></span>
+            <div class="slides">
+              {carry.slides.map((s, i) => (
+                <figure data-slide={i}>
+                  <img src={`/stills/${s.src}.v1.webp`} alt={s.alt} width="880" height="1120" loading="lazy" decoding="async" />
+                  {s.name && <figcaption><strong>{s.name}</strong>{s.line && <span>{s.line}</span>}</figcaption>}
+                </figure>
+              ))}
+              <div class="cover" data-slide={carry.slides.length}>
+                <p class="cover-title">{carry.cover.title}</p>
+                <p class="cover-issue">{carry.cover.issue}</p>
+                <p class="cover-lead">{carry.cover.lead.map((l) => <span class="line">{l}</span>)}</p>
+                <p class="cover-foot">{carry.cover.foot}</p>
+              </div>
+            </div>
+          </div>
+          <div class="thumbs" data-thumbs aria-hidden="true">
+            {carry.slides.map((s) => <img src={`/stills/${s.src}.v1.webp`} alt="" width="88" height="112" loading="lazy" decoding="async" />)}
+          </div>
+          <ScrollHint data-t=".04,.08,.8,.85" />
+        </div>
+      </section>
+
+      <section class="act" data-act="dapur" style="--len: 9; --len-m: 7.5">
+        <span id="dapur" class="anchor" style="top: 5%"></span>
+        <div class="frame features">
+          <div class="panel" data-t=".01,.05,.7,.76" data-fx="panel">
+            {kitchen.steps.map((s, i) => {
+              const a = [0.03, 0.29, 0.58][i]!, b = [0.25, 0.47, 0.69][i]!;
+              return (
+                <div class="step" data-t={`${a},${a + 0.05},${b},${b + 0.03}`}>
+                  <div>
+                    <span class="badge" aria-hidden="true">{i + 1}</span>
+                    <h2>{s.name}</h2>
+                    <p>{s.body}</p>
+                  </div>
+                  <p class="cap">{s.big.map((l) => <span class="line">{l}</span>)}</p>
+                </div>
+              );
+            })}
+          </div>
+          {kitchen.steps.map((s, i) => {
+            const a = [0.06, 0.31, 0.6][i]!, b = [0.25, 0.47, 0.69][i]!;
+            return <p class="side-note" data-t={`${a},${a + 0.04},${b},${b + 0.03}`}><span>{s.side}</span><b>{s.value}</b></p>;
+          })}
+          <div class="scale" aria-hidden="true" data-t=".31,.36,.46,.5"><span>{kitchen.warm}</span><i></i><span>{kitchen.chilled}</span></div>
+
+          <div class="draft" aria-hidden="true" data-t=".55,.6,.955,.985">
+            <svg class="sketches" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" data-t=".6,.68,.72,.78">
+              <g transform="translate(1180 210)"><circle r="92" /><circle r="84" /><circle r="12" />{Array.from({ length: 10 }, (_, i) => <path d="M0 -14 L-20 -74 Q0 -86 20 -74 Z" transform={`rotate(${i * 36})`} />)}<path d="M-150 0H150M0 -130V130" class="thin" /></g>
+              <g transform="translate(640 640) rotate(-24)"><path d="M-120 0 Q-40 -34 70 -32 Q96 -30 96 0 Q96 30 70 32 Q-40 34 -120 0Z" /><path d="M-60 -16l4 12M-20 -22l5 18M24 -27l4 20M56 12l5 18M0 8l4 16M96 -8 Q130 -40 156 -44M97 0 Q140 -6 168 -2M96 8 Q126 26 152 40" /></g>
+              <g transform="translate(1200 650)"><path d="M0 -62 Q30 -92 66 -66 Q104 -34 78 34 Q54 92 14 80 Q0 74 -14 80 Q-54 92 -78 34 Q-104 -34 -66 -66 Q-30 -92 0 -62Z" /><path d="M0 -62 Q2 -92 18 -106M-46 -30 Q-58 0 -46 30" /></g>
+              <g transform="translate(620 210) rotate(18)"><path d="M-92 0 Q-78 -8 -66 -30 Q-34 -62 6 -60 Q50 -56 70 -22 Q80 -8 94 -4 Q98 2 90 8 Q78 12 70 26 Q48 58 4 60 Q-38 60 -66 28 Q-76 8 -92 0Z" /><path d="M-60 -60 H64 M-60 -66V-54M64 -66V-54" class="thin" /></g>
+            </svg>
+            <div class="wordmark" data-wordmark>
+              {[...word].map((c) => c === 'I'
+                ? <span class="i"><svg viewBox="-28 -84 56 168"><path class="edge" d={outline} /><g class="knobs">{[[-26, -78], [0, -78], [26, -78], [-26, 0], [26, 0], [-26, 78], [0, 78], [26, 78]].map(([x, y]) => <rect x={x! - 1.7} y={y! - 1.7} width="3.4" height="3.4" />)}</g></svg></span>
+                : <span class="letter">{c}</span>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="act" data-act="kocok" style="--len: 3.6; --len-m: 3">
+        <div class="frame crown shake">
+          <p class="eyebrow" data-t=".24,.32,.84,.92">{shake.eyebrow}</p>
+          <h2 class="title" data-t=".26,.42,.84,.93" data-fx="blur"><Split lines={shake.title} /></h2>
+          <p class="body" data-t=".34,.46,.82,.9" data-fx="lines">{shake.body}</p>
+          <button class="button dark" type="button" data-shake data-t=".38,.46,.82,.9">{shake.button}</button>
+          <div class="turn" tabindex="0" role="img" aria-label={ui.bottleDescription} data-t=".36,.4,.84,.88"></div>
+        </div>
+      </section>
+
+      <section class="act" data-act="embun" style="--len: 3.6; --len-m: 3">
+        <div class="frame dew">
+          <div>
+            <p class="eyebrow" data-t=".22,.3,.82,.9">{dew.eyebrow}</p>
+            <h2 class="title" data-t=".24,.4,.82,.92" data-fx="blur"><Split lines={dew.title} /></h2>
+            <p class="body" data-t=".34,.44,.8,.88">{dew.body}</p>
+            <div class="slider" data-t=".38,.46,.8,.88">
+              <label for="cold-slider">{dew.slider}</label>
+              <input id="cold-slider" type="range" min="0" max="100" value="100" />
+              <div aria-hidden="true"><span>{kitchen.warm}</span><span>{kitchen.chilled}</span></div>
+            </div>
+          </div>
+          <ScrollHint data-t=".3,.4,.8,.88" />
+        </div>
+      </section>
+
+      <section class="act flow" data-act="kulit" style="--len: 5.4; --len-m: 4.6">
+        <span id="isi" class="anchor" style="top: 69%"></span>
+        <div class="frame peel">
+          <div class="cream" aria-hidden="true"></div>
+          <p class="eyebrow" data-t=".5,.58,2,2">{peel.top}</p>
+          <div class="word">
+            <p class="cap" data-t=".5,.6,2,2">{peel.eyebrow}</p>
+            <h2 class="huge" data-simple>{peel.word}</h2>
+          </div>
+          <p class="body" data-t=".54,.66,2,2" data-fx="lines">{peel.body.map((l) => <span class="line">{l}</span>)}</p>
+          <div class="skin" aria-hidden="true"><div class="half upper"><i></i></div><div class="half lower"><i></i></div></div>
+          <ScrollHint />
+        </div>
+      </section>
+
+      <section class="cards">
+        <article class="green" data-reveal>
+          <h3 class="cap">{cards.count.title.map((l) => <span class="line">{l}</span>)}</h3>
+          <p>{cards.count.body}</p>
+          <b aria-hidden="true">{cards.count.number}</b>
+        </article>
+        <article data-reveal>
+          <h3 class="cap">{cards.list.title.map((l) => <span class="line">{l}</span>)}</h3>
+          <ul class="pills">{cards.list.items.map((x) => <li>{x}</li>)}</ul>
+          <p>{cards.list.body}</p>
+        </article>
+        <article data-reveal>
+          <h3 class="cap">{cards.sugar.title.map((l) => <span class="line">{l}</span>)}</h3>
+          <div class="none"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="46" /><path d="M-18 -18h26v26h-26zM-18 -18l10 -9h26l-10 9M8 8l10 -9v-26" /><path d="M-33 33L33 -33" class="slash" /></svg><strong>{cards.sugar.value}</strong></div>
+          <p>{cards.sugar.body}</p>
+        </article>
+      </section>
+
+      <section class="act flow rows" data-act="cara">
+        <header>
+          <h2 class="cap" data-reveal>{steps.title.map((l) => <span class="line">{l}</span>)}</h2>
+          <p class="body" data-reveal>{steps.intro}</p>
+        </header>
+        <p class="heads">{steps.heads.map((h) => <span>{h}</span>)}</p>
+        <ol>
+          {steps.rows.map((r) => (
+            <li data-row>
+              <div><h3>{r.title}</h3><p>{r.body}</p></div>
+              <img src={`/stills/${r.src}.v1.webp`} alt={r.alt} width="760" height="620" loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="act flow" data-act="poster" style="--len: 5; --len-m: 4.4">
+        <div class="frame strip">
+          <div class="track" data-track>
+            {posters.map((p) => (
+              <figure class:list={[p.wide ? 'wide' : 'tall']}>
+                <img src={`/stills/${p.src}.v1.webp`} alt={p.alt} width={p.wide ? 1440 : 720} height="960" loading="lazy" decoding="async" />
+                {p.title && <figcaption><strong>{p.title.map((l) => <span class="line">{l}</span>)}</strong><small>{p.foot}</small></figcaption>}
+              </figure>
+            ))}
+          </div>
+          <ScrollHint />
+        </div>
+      </section>
+
+      <section class="act flow" data-act="pesan" style="--len: 2.4; --len-m: 2.2">
+        <span id="pesan" class="anchor" style="top: 55%"></span>
+        <div class="frame buy">
+          <div class="sketch" aria-hidden="true"><svg viewBox="0 0 1200 400"><g transform="translate(130 190) rotate(-18)"><path d={outline} transform="scale(1.5)" /></g><g transform="translate(1070 170)"><circle r="82" /><circle r="72" />{Array.from({ length: 10 }, (_, i) => <path d="M0 -10 L-17 -62 Q0 -72 17 -62 Z" transform={`rotate(${i * 36})`} />)}</g><path d="M228 96 Q262 66 300 84M290 74l12 11l-16 5M980 88 Q944 62 908 80M919 69l-13 12l17 4" /></svg></div>
+          <div class="buy-head">
+            <p class="eyebrow">{order.eyebrow}</p>
+            <h2 class="name">{order.title}</h2>
+            <p class="chips" data-t=".34,.46,2,2">{order.chips.map((c) => <span>{c}</span>)}</p>
+          </div>
+          <div class="buy-left" data-t=".42,.58,2,2">
+            <h3>{product.name}</h3>
+            <p>{order.body}</p>
+            {product.price && <p class="price">{product.price}</p>}
+            {product.delivery && <p>{product.delivery}</p>}
+            <OrderButton label={ui.orderNow} />
+          </div>
+          <ul class="buy-right" data-t=".46,.62,2,2">{order.points.map((x) => <li>{x}</li>)}</ul>
+          <div class="turn" tabindex="0" role="img" aria-label={ui.bottleDescription}></div>
+        </div>
+      </section>
+
+      <section class="spec">
+        <dl>{order.spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
+
+      <footer class="act flow end" data-act="penutup">
+        <div class="end-copy">
+          <p class="end-title cap" data-reveal>{end.title.map((l) => <span class="line">{l}</span>)}</p>
+          <p class="cap second" data-reveal>{end.body.map((l) => <span class="line">{l}</span>)}</p>
+          <OrderButton label={ui.orderNamed} fallback="#pesan" />
+        </div>
+        <p class="fine"><b>{site.brand}</b><span>{product.name} {product.volume}</span></p>
+      </footer>
+    </main>
+    <p id="notice" role="status" hidden>{ui.loadFailed}</p>
+    <script>
+      import '../lib/film';
+    </script>
+  </body>
+</html>
