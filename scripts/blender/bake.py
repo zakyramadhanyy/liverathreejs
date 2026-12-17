@@ -1,15 +1,18 @@
 """Bakes the light of the kitchen set into textures and exports the meshes.
-Usage: python bake.py <output folder>   -> kitchen.glb, *.png, shadow-*.png"""
+Usage: python bake.py <output folder>                 -> the room: set.glb, *.png, shadow-*.png
+       python bake.py <output folder> <flavour id>    -> what changes with the flavour: near.glb, near.png, counter.png, towel.png"""
 import sys, time
 sys.path.insert(0, __import__('os').path.dirname(__file__))
-from kitchen import *
+from flavours import *
 from PIL import Image
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 SIZES = {'counter': (3072, 2048), 'outer': (2048, 1024), 'towel': (2048, 1536), 'near': (3072, 3072), 'wall': (2048, 768), 'far': (2560, 2560)}
 SAMPLES = 96
-only = sys.argv[2].split(',') if len(sys.argv) > 2 else list(SIZES) + ['shadow', 'glb']
+FLAVOUR = sys.argv[2] if len(sys.argv) > 2 else None
+WITH_FLAVOUR = ['counter', 'towel', 'near']  # fruit, and the shadows it throws
+only = sys.argv[3].split(',') if len(sys.argv) > 3 else WITH_FLAVOUR + ['glb'] if FLAVOUR else [n for n in SIZES if n not in WITH_FLAVOUR] + ['shadow', 'glb']
 
 
 def neutral(c):
@@ -37,7 +40,7 @@ def all_of(objs):
     out = []
     for o in objs:
         out.append(o); out += all_of(o.children)
-    return out
+    return [o for o in out if o.type == 'MESH']
 
 
 def select(objs):
@@ -48,7 +51,9 @@ def select(objs):
 
 t0 = time.time()
 sc = reset(SAMPLES)
-groups = build_set()
+def others():
+    more_materials(); return near_set(FLAVOUR)
+groups = build_set(others if FLAVOUR not in (None, 'orange-boost') else None)
 lights()
 camera((0.02, -0.75, 0.5), (0, 0.05, 0.05), 40)  # highlights are baked as seen from here
 sc.render.bake.view_from = 'ACTIVE_CAMERA'
@@ -98,12 +103,13 @@ for name, objs in groups.items():
 if 'glb' in only:
     final = []
     for name, objs in groups.items():
+        if (name == 'near') != bool(FLAVOUR): continue
         o = objs[0]; me = o.data
         for l in [l.name for l in me.uv_layers if l.name != 'bake']: me.uv_layers.remove(me.uv_layers[l])
         me.attributes.remove(me.attributes['rest']); me.materials.clear(); final.append(o)
         me.calc_loop_triangles(); print(name, len(me.loop_triangles))
     select(final)
-    bpy.ops.export_scene.gltf(filepath=f'{OUT}/kitchen.glb', use_selection=True, export_materials='NONE', export_normals=False, export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=OUT + ('/near.glb' if FLAVOUR else '/set.glb'), use_selection=True, export_materials='NONE', export_normals=False, export_yup=True)
 
 if 'shadow' in only:
     # how much the bottle darkens the surface under it, for both resting poses

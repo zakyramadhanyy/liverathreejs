@@ -56,8 +56,19 @@ export function createLighting(renderer: THREE.WebGLRenderer, scene: THREE.Scene
   rimLeft.position.set(-0.9, -0.2, -0.5);
   scene.add(rimRight, rimLeft);
 
+  const from = [new THREE.Color(), new THREE.Color()], to = [new THREE.Color(), new THREE.Color()];
   return {
     reflections: reflections.texture,
+    /** The edge glow takes the colour of the juice. */
+    begin(rim: string[]) {
+      [rimRight, rimLeft].forEach((light, i) => {
+        from[i]!.copy(light.color);
+        to[i]!.set(rim[i]!);
+      });
+    },
+    change(k: number) {
+      [rimRight, rimLeft].forEach((light, i) => light.color.lerpColors(from[i]!, to[i]!, k));
+    },
     set(pose: { key: number; env: number; rim: number; cool: number }) {
       key.intensity = pose.key;
       key.color.lerpColors(warm, ice, pose.cool);

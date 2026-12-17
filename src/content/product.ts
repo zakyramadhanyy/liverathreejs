@@ -1,4 +1,6 @@
 // All copy and product data for the page. Never invent values: unknown ones are null and listed in TODO.
+// Words that change with the flavour are in flavours.ts.
+import { flavours } from './flavours';
 
 export const product = {
   name: 'Start Bottle',
@@ -17,29 +19,18 @@ export const film = {
   hero: {
     eyebrow: 'Dari buah. Untuk pagi Anda.',
     title: product.name,
-    body: 'Jeruk, apel, wortel, dan lemon. Tanpa tambahan gula. Pagi Anda dimulai dari satu botol.',
     card: ['Dibuat', 'oleh Livera,', 'diisi dalam botol', '250 ml.'],
-    note: 'Orange Boost',
   },
   dark: {
     title: ['Bukan sekadar', 'jus.'],
-    body: 'Isinya empat bahan, dan Anda bisa menyebutkan semuanya.',
   },
   fruit: {
     title: 'Diisi dari buah.',
-    tag: 'Jeruk, apel, wortel, lemon',
     note: ['Tidak ada gula', 'yang ditambahkan.', 'Buahnya sudah cukup.'],
   },
   carry: {
     eyebrow: 'Cukup 250 ml,',
     word: 'siap dibawa',
-    slides: [
-      { src: 'jeruk', alt: 'Start Bottle dengan belahan jeruk di latar oranye', name: 'Jeruk', line: 'Rasa yang pertama Anda kenali.' },
-      { src: 'apel', alt: 'Start Bottle dengan dua apel merah', name: 'Apel', line: 'Manis yang datang dari buahnya sendiri.' },
-      { src: 'lemon', alt: 'Start Bottle rebah di antara belahan lemon', name: 'Lemon', line: 'Penutup yang bersih.' },
-      { src: 'wortel', alt: 'Start Bottle dengan wortel di latar hijau', name: 'Wortel', line: null as string | null },
-      { src: 'tutup', alt: 'Tutup putih Start Bottle dari dekat', name: null as string | null, line: null as string | null },
-    ],
     cover: { title: 'PAGI', issue: product.volume, lead: ['Semuanya', 'dimulai', 'di dapur.'], foot: 'Livera' },
   },
   kitchen: {
@@ -67,11 +58,11 @@ export const film = {
     top: 'Isinya',
     eyebrow: 'Tetap',
     word: 'sederhana',
-    body: ['Empat bahan.', 'Tanpa tambahan gula.', 'Anda bisa menyebutkan semuanya.'],
+    body: ['Tanpa tambahan gula.', 'Anda bisa menyebutkan semuanya.'],
   },
   cards: {
-    count: { title: ['Jumlah', 'bahan'], body: 'Jeruk, apel, wortel, dan lemon. Tidak lebih.', number: '4' },
-    list: { title: ['Yang ada', 'di dalamnya'], items: ['Jeruk', 'Apel', 'Wortel', 'Lemon'], body: 'Semuanya tertulis di label depan.' },
+    count: { title: ['Jumlah', 'bahan'] },
+    list: { title: ['Yang ada', 'di dalamnya'], body: 'Semuanya tertulis di label depan.' },
     sugar: { title: ['Gula yang', 'ditambahkan'], body: 'Manisnya datang dari buahnya sendiri.', value: 'Tidak ada' },
   },
   steps: {
@@ -84,24 +75,21 @@ export const film = {
       { title: 'Minum selagi dingin.', body: 'Langsung dari botolnya.', src: 'minum', alt: 'Botol di antara es batu' },
     ],
   },
+  /** `word` names a text from flavours.ts. */
   posters: [
-    { src: 'buah', wide: true, title: ['Dimulai', 'dari buah'], foot: 'Jeruk', alt: 'Botol di meja kayu dengan belahan jeruk' },
-    { src: 'belahan', wide: false, title: null, foot: null, alt: 'Belahan jeruk dari dekat' },
-    { src: 'dingin', wide: true, title: ['Selagi dingin'], foot: 'Kocok. Buka. Minum.', alt: 'Botol di antara es batu, cahaya biru' },
-    { src: 'jajar', wide: false, title: null, foot: null, alt: 'Deretan botol dilihat dari atas' },
-    { src: 'empat', wide: true, title: ['Empat bahan, satu botol'], foot: 'Jeruk, apel, wortel, lemon', alt: 'Jeruk, apel, wortel, lemon, dan botol berjajar' },
+    { src: 'buah', wide: true, title: ['Dimulai', 'dari buah'], word: null, foot: null, alt: 'Botol di meja kayu dengan potongan buah' },
+    { src: 'belahan', wide: false, title: null, word: null, foot: null, alt: 'Potongan buah dari dekat' },
+    { src: 'dingin', wide: true, title: ['Selagi dingin'], word: null, foot: 'Kocok. Buka. Minum.', alt: 'Botol di antara es batu, cahaya biru' },
+    { src: 'jajar', wide: false, title: null, word: null, foot: null, alt: 'Deretan botol dilihat dari atas' },
+    { src: 'bahan', wide: true, title: null, word: 'row', foot: null, alt: 'Semua bahan dan botolnya berjajar' },
   ],
   order: {
     eyebrow: 'Pesan',
     title: product.name,
-    chips: [product.volume, 'Orange Boost'],
-    body: 'Jus jeruk, apel, wortel, dan lemon dalam satu botol. Tanpa tambahan gula.',
-    points: ['Empat bahan', 'Tanpa tambahan gula', product.volume],
+    points: ['Tanpa tambahan gula', product.volume],
     spec: [
       ['Isi', product.volume],
-      ['Bahan', 'Jeruk, apel, wortel, lemon'],
       ['Gula tambahan', 'Tidak ada'],
-      ['Varian', 'Orange Boost'],
     ],
   },
   end: { title: ['Besok pagi,', 'satu lagi?'], body: ['Satu botol di meja dapur,', 'sebelum hari dimulai.'] },
@@ -124,9 +112,11 @@ export const ui = {
   backHome: 'Kembali ke halaman utama',
   loading: 'Memuat',
   loadFailed: 'Tampilan 3D tidak bisa dimuat.',
-  bottleDescription: `Botol ${product.name} berisi jus jeruk. Seret, atau pakai tombol panah kiri dan kanan, untuk memutar.`,
+  pickFlavour: 'Pilih rasa',
+  flavour: 'Rasa',
+  ingredients: 'Bahan',
   pageTitle: `Livera · ${product.name} ${product.volume}`,
-  pageDescription: 'Jus Livera: jeruk, apel, wortel, dan lemon. Tanpa tambahan gula.',
+  pageDescription: `Jus buah Livera dalam botol ${product.volume}: ${flavours.map((f) => f.name).join(', ')}. Tanpa tambahan gula.`,
 };
 
 /** Open items. Placeholders in use must never be presented as the real thing. */
@@ -137,6 +127,8 @@ export const TODO = [
   'Photo of the open bottle neck (the neck is generic)',
   'The kitchen is a 3D set made for this page, not the real Livera kitchen',
   'Confirm that the drink is served cold, and that the no-added-sugar line may be used in advertising',
+  'Photos, label text and ingredients of the other detox flavours (3 of 11 are in flavours.json)',
+  'Whether every flavour has the same price and the same order link',
   'Real customer reviews with permission (the section shows how to drink it instead)',
   'Official Livera logo and brand colour',
 ];

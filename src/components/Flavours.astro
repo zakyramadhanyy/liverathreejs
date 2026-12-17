@@ -1,0 +1,20 @@
+---
+// Pick a flavour: one radio per flavour, so keyboards and screen readers get it for free.
+// Two of these are on the page (opening and order); src/lib/flavour.ts keeps them in step.
+import { first, flavours } from '../content/flavours';
+import { ui } from '../content/product';
+interface Props { group: string; names?: boolean }
+const { group, names = false } = Astro.props;
+---
+<fieldset class:list={['flavours', names && 'named']}>
+  <legend>{ui.pickFlavour}</legend>
+  <div class="row">
+  {flavours.map((f) => (
+    <label style={`--c: ${f.juice.mid}; --d: ${f.juice.deep}; --l: ${f.juice.pulp}`}>
+      <input type="radio" name={`rasa-${group}`} value={f.id} checked={f === first} />
+      <i aria-hidden="true"></i>
+      <span class:list={[!names && 'sr']}>{f.name}</span>
+    </label>
+  ))}
+  </div>
+</fieldset>

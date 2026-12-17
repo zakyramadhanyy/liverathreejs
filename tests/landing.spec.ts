@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+
+const flavours = JSON.parse(readFileSync(new URL('../src/content/flavours.json', import.meta.url), 'utf8')) as { id: string; ingredients: string[]; label: unknown }[];
 
 type Live = { stage: { pose: Record<string, number>; input: { turn: number } }; scrollOf: (act: string, p: number) => number };
 declare global {
@@ -184,7 +187,7 @@ test('without WebGL the picture and the copy stay', async ({ page }) => {
 });
 
 test('a failed kitchen download falls back the same way', async ({ page }) => {
-  await page.route('**/kitchen.v1.glb', (route) => route.abort());
+  await page.route('**/kitchen.v2.glb', (route) => route.abort());
   await page.goto('/');
   await expect(page.locator('#notice')).toBeVisible();
   await expect(page.locator('.poster')).toBeVisible();
@@ -201,6 +204,116 @@ test.describe('without JavaScript', () => {
     }
     await expect(page.getByRole('link', { name: 'Pesan sekarang' })).toBeVisible();
   });
+});
+
+const red = /Semangka, apel, dan lemon\. Tanpa tambahan gula/;
+const choose = (page: Page, scene: string, name: string) => page.locator(`[data-act="${scene}"].act`).getByRole('radio', { name }).check({ force: true });
+
+test('choosing a flavour changes the bottle, the words, the pictures and the address', async ({ page }) => {
+  test.setTimeout(90_000);
+  const problems = watchConsole(page);
+  await open(page);
+  const bottle = () => page.evaluate(() => {
+    const out = document.createElement('canvas');
+    (window.__livera!.stage as unknown as { still(t: number, c: HTMLCanvasElement): void }).still(0, out);
+    // the shoulder, above the label
+    return [...out.getContext('2d')!.getImageData(out.width * 0.5, out.height * 0.335, 1, 1).data].slice(0, 3);
+  });
+  const orange = await bottle();
+  expect(orange[0]! - orange[2]!).toBeGreaterThan(120);
+  expect(orange[1]).toBeGreaterThan(90);
+  await choose(page, 'pembuka', 'Summer Red');
+  await expect(page.locator('.hero .lead')).toHaveText(red);
+  await expect(page).toHaveURL(/rasa=summer-red/);
+  await expect(page.locator('html')).not.toHaveClass(/mixing/);
+  await page.waitForTimeout(1800);
+  const juice = await bottle();
+  expect(juice[0]).toBeGreaterThan(150);
+  expect(juice[1]).toBeLessThan(80);
+  // both pickers agree, and the choice is announced by a real radio
+  await expect(page.locator('input[name="rasa-pesan"][value="summer-red"]')).toBeChecked();
+  expect(await page.locator('.slides figure img').evaluateAll((all) => all.map((i) => i.getAttribute('src')))).toEqual(['semangka', 'apel', 'lemon', 'tutup'].map((n) => `/rasa/summer-red/${n}.v1.webp`));
+  await expect(page.locator('.pills li')).toHaveText(['Semangka', 'Apel', 'Lemon']);
+  await goTo(page, 'kulit', 0.95);
+  await expect(page.getByText('Tiga bahan.')).toBeVisible();
+  await goTo(page, 'pesan', 1);
+  await choose(page, 'pesan', 'Green Light');
+  await expect(page.locator('.buy-left')).toContainText('Jus apel, nanas, jeruk, horenzo, dan lemon');
+  await page.waitForTimeout(2000);
+  await expect(page.locator('.buy .name')).toBeInViewport();
+  // back to the first one: the address is clean again
+  await choose(page, 'pesan', 'Orange Boost');
+  await expect(page.locator('.buy-left')).toContainText('Jus jeruk, apel, wortel, dan lemon');
+  await expect(page).not.toHaveURL(/rasa=/);
+  expect(problems).toEqual([]);
+});
+
+test('a link with a flavour opens it, and an unknown one opens the first', async ({ page }) => {
+  await open(page, '/?debug&rasa=summer-red');
+  await expect(page.locator('.hero .lead')).toHaveText(red);
+  await open(page, '/?debug&rasa=tidak-ada');
+  await expect(page.locator('.hero .lead')).toHaveText(/Jeruk, apel, wortel, dan lemon/);
+});
+
+test('quick changes of mind end on the last choice, also from the keyboard', async ({ page }) => {
+  await open(page);
+  await page.locator('input[name="rasa-hero"]:checked').focus();
+  for (const _ of [1, 2]) await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.hero .lead')).toHaveText(/horenzo/);
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.hero .lead')).toHaveText(/horenzo/);
+  await expect(page).toHaveURL(/rasa=green-light/);
+  await expect(page.locator('html')).not.toHaveClass(/mixing/);
+});
+
+test('trying flavours back and forth does not fill the memory', async ({ page }) => {
+  await open(page);
+  const counts = () => page.evaluate(() => ({ ...(window.__livera!.stage as unknown as { renderer: { info: { memory: { textures: number; geometries: number } } } }).renderer.info.memory }));
+  const tour = async (pause: number) => {
+    for (const name of ['Summer Red', 'Green Light', 'Orange Boost']) {
+      await choose(page, 'pembuka', name);
+      await page.waitForTimeout(pause);
+    }
+  };
+  await tour(3200);
+  const once = await counts();
+  for (let i = 0; i < 4; i++) await tour(120 + i * 130);
+  await tour(3200);
+  expect(await counts()).toEqual(once);
+});
+
+test('a flavour that cannot be loaded leaves the current one in place', async ({ page }) => {
+  await page.route('**/rasa/summer-red/label.v1.webp', (route) => route.abort());
+  await open(page);
+  await choose(page, 'pembuka', 'Summer Red');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('input[name="rasa-hero"][value="orange-boost"]')).toBeChecked();
+  await expect(page.locator('.hero .lead')).toHaveText(/Jeruk, apel, wortel/);
+  await expect(page).not.toHaveURL(/rasa=/);
+});
+
+test('flavours can be chosen with reduced motion and without 3D', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const before = await page.locator('.still').first().evaluate((c) => (c as HTMLCanvasElement).toDataURL('image/webp', 0.1));
+  await choose(page, 'pembuka', 'Summer Red');
+  await expect(page.locator('.hero .lead')).toHaveText(red);
+  await page.waitForTimeout(500);
+  expect(await page.locator('.still').first().evaluate((c) => (c as HTMLCanvasElement).toDataURL('image/webp', 0.1))).not.toBe(before);
+  await page.route('**/kitchen.v2.glb', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator('#notice')).toBeVisible();
+  await choose(page, 'pembuka', 'Green Light');
+  await expect(page.locator('.hero .lead')).toHaveText(/horenzo/);
+  await expect(page.locator('.poster')).toHaveAttribute('src', '/rasa/green-light/poster.v1.webp');
+});
+
+test('every flavour has all of its files', async ({ request }) => {
+  for (const f of flavours) {
+    const names = [...f.ingredients, 'tutup', 'buah', 'belahan', 'dingin', 'jajar', 'bahan', 'kocok', 'buka', 'minum', 'kulit', 'poster', ...['counter', 'towel', 'near'].flatMap((n) => [`${n}-d`, `${n}-m`]), ...(f.label ? ['label'] : [])];
+    for (const name of names) expect((await request.get(`/rasa/${f.id}/${name}.v1.webp`)).status(), `${f.id}/${name}`).toBe(200);
+    expect((await request.get(`/rasa/${f.id}/near.v1.glb`)).status(), f.id).toBe(200);
+  }
 });
 
 test('unknown pages get the 404 page', async ({ page }) => {

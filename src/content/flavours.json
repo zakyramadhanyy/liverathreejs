@@ -1,0 +1,38 @@
+[
+  {
+    "id": "orange-boost",
+    "name": "Orange Boost",
+    "ingredients": ["jeruk", "apel", "wortel", "lemon"],
+    "label": null,
+    "juice": { "deep": "#f07400", "mid": "#f78200", "lite": "#fd9204", "pulp": "#ffba5a", "bubble": "#ffe0b2" },
+    "foam": ["#f08816", "#ffbc60", "#ffdca6"],
+    "theme": { "jus": "#f27a05", "bara": "#6b3413", "merah": "#e2500c", "neon": "#ff3a12", "pith": "#ffe2ac", "pithDeep": "#f6b25a" },
+    "rim": ["#ff9a4a", "#ff6a1e"],
+    "lead": "jeruk",
+    "slice": "jeruk"
+  },
+  {
+    "id": "summer-red",
+    "name": "Summer Red",
+    "ingredients": ["semangka", "apel", "lemon"],
+    "label": { "name": "SUMMER RED", "width": 650, "lines": ["Watermelon, Apple,", "Lemon."], "fresh": "FRESH.", "italic": true },
+    "juice": { "deep": "#bb0710", "mid": "#d2121c", "lite": "#e53138", "pulp": "#f0978c", "bubble": "#ffd4cb" },
+    "foam": ["#d9322f", "#f59c90", "#ffcfc6"],
+    "theme": { "jus": "#ff4a4d", "bara": "#6d1218", "merah": "#e8323a", "neon": "#ff2d44", "pith": "#f3f7d6", "pithDeep": "#f2807a" },
+    "rim": ["#ff8a72", "#ff3b34"],
+    "lead": "semangka",
+    "slice": "semangka"
+  },
+  {
+    "id": "green-light",
+    "name": "Green Light",
+    "ingredients": ["apel", "nanas", "jeruk", "horenzo", "lemon"],
+    "label": { "name": "GREEN LIGHT", "width": 710, "lines": ["Apple, Pineapple,", "Orange, Horenzo,", "Lemon"], "fresh": "FRESH", "italic": false },
+    "juice": { "deep": "#637c01", "mid": "#718a04", "lite": "#839d07", "pulp": "#c2c584", "bubble": "#e6eacb" },
+    "foam": ["#8fa52a", "#c5cf86", "#e2e8be"],
+    "theme": { "jus": "#a5cc24", "bara": "#39480f", "merah": "#7fa81a", "neon": "#a6e022", "pith": "#e9f2b4", "pithDeep": "#a9c44a" },
+    "rim": ["#d9e87a", "#9ccc2c"],
+    "lead": "nanas",
+    "slice": "lemon"
+  }
+]

@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "test": "playwright test",
     "model": "gltf-transform optimize livera-3d-source/start-bottle.glb public/models/bottle-250.v1.glb --compress meshopt --texture-compress webp --join false --flatten false --simplify false --palette false --instance false",
+    "labels": "node scripts/labels.mjs",
     "poster": "node scripts/poster.mjs"
   },
   "dependencies": {

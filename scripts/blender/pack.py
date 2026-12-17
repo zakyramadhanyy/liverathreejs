@@ -1,11 +1,14 @@
 """Turns bake and still renders into the files the website loads.
-Usage: python pack.py <bake folder> <stills folder>"""
+Usage: python pack.py <bake folder> <stills folder> [flavour id]
+Without a flavour it packs the room (public/kitchen); with one, everything in public/rasa/<id>."""
 import glob, math, os, random, sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 BAKE, STILLS = sys.argv[1:3]
+FLAVOUR = sys.argv[3] if len(sys.argv) > 3 else None
 PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public')
-os.makedirs(f'{PUBLIC}/kitchen', exist_ok=True); os.makedirs(f'{PUBLIC}/stills', exist_ok=True)
+LIGHT = f'{PUBLIC}/rasa/{FLAVOUR}' if FLAVOUR else f'{PUBLIC}/kitchen'
+os.makedirs(LIGHT, exist_ok=True); os.makedirs(f'{PUBLIC}/stills', exist_ok=True)
 
 
 def bleed(im):
@@ -36,14 +39,16 @@ for path in sorted(glob.glob(f'{BAKE}/*.png')):
     name = os.path.basename(path)[:-4]
     im = Image.open(path)
     if name.startswith('shadow'):
-        im.convert('L').filter(ImageFilter.GaussianBlur(1.2)).save(f'{PUBLIC}/kitchen/{name}.v1.webp', quality=80, method=6); continue
+        im.convert('L').filter(ImageFilter.GaussianBlur(1.2)).save(f'{LIGHT}/{name}.v1.webp', quality=80, method=6); continue
     im = bleed(im)
-    im.save(f'{PUBLIC}/kitchen/{name}-d.v1.webp', quality=80, method=6)
-    im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(f'{PUBLIC}/kitchen/{name}-m.v1.webp', quality=78, method=6)
+    im.save(f'{LIGHT}/{name}-d.v1.webp', quality=80, method=6)
+    im.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(f'{LIGHT}/{name}-m.v1.webp', quality=78, method=6)
 
 for path in sorted(glob.glob(f'{STILLS}/*.png')):
     name = os.path.basename(path)[:-4]
-    Image.open(path).convert('RGB').save(f'{PUBLIC}/stills/{name}.v1.webp', quality=90 if name == 'kulit' else 80, method=6)
+    Image.open(path).convert('RGB').save(f'{LIGHT}/{name}.v1.webp', quality=90 if name == 'kulit' else 80, method=6)
+
+if FLAVOUR: sys.exit()  # the rest is shared
 
 # leaves' shadow on cream paper
 W, H = 1600, 1000

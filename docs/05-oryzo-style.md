@@ -35,13 +35,17 @@ Perlu Python 3.13 dengan paket `bpy` 5.x (Blender tanpa jendela), `numpy`, dan `
 
 ```bash
 cd scripts/blender
-python bake.py  <folder bake>      # cahaya dapur dan kitchen.glb, sekitar 15 menit di M1
-python stills.py <folder foto>     # 14 foto produk, sekitar 8 menit
-python pack.py  <folder bake> <folder foto>   # ke public/kitchen dan public/stills
+python bake.py  <bake>                     # ruangan: set.glb, dinding, rak, bayangan botol
+python bake.py  <bake>/<rasa> <rasa>       # isi meja satu rasa, sekitar 9 menit di M1
+python stills.py <foto>/<rasa> <rasa>      # foto produk satu rasa, sekitar 8 menit
+python pack.py  <bake> <kosong>            # ke public/kitchen
+python pack.py  <bake>/<rasa> <foto>/<rasa> <rasa>   # ke public/rasa/<rasa>
 cd ../..
-npx gltf-transform optimize <folder bake>/kitchen.glb public/models/kitchen.v1.glb --compress meshopt --join false --flatten false --simplify false --palette false --instance false
-npm run build && npm run preview   # lalu, di terminal lain:
-npm run poster                     # gambar pembuka, gambar saat dibagikan, ikon
+npx gltf-transform optimize <bake>/set.glb public/models/kitchen.v2.glb --compress meshopt --join false --flatten false --simplify false --palette false --instance false
+npx gltf-transform optimize <bake>/<rasa>/near.glb public/rasa/<rasa>/near.v1.glb --compress meshopt --join false --flatten false --simplify false --palette false --instance false
+npm run labels                             # label tiap rasa dari label.svg
+npm run build && npm run preview           # lalu, di terminal lain:
+npm run poster                             # gambar pembuka tiap rasa, gambar saat dibagikan, ikon
 ```
 
-Satu grup saja: `python bake.py <folder> near`. Nama file memakai versi (`.v1.`); naikkan versinya kalau isi berubah setelah tayang.
+Satu grup saja: `python bake.py <bake>/<rasa> <rasa> near,glb`. Cara menambah rasa ada di `docs/06-ganti-rasa.md`. Nama file memakai versi (`.v1.`); naikkan versinya kalau isi berubah setelah tayang.

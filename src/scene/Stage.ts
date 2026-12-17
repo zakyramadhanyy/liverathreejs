@@ -1,5 +1,6 @@
 // Renderer, camera, resize, quality and drawing. It draws only when something changed.
 import * as THREE from 'three';
+import { first, type Flavour } from '../content/flavours';
 import { loadBottle } from './Bottle';
 import { createKitchen } from './Kitchen';
 import { createLighting } from './lighting';
@@ -22,7 +23,7 @@ export interface Input {
   cold: number;
 }
 
-export async function createStage(canvas: HTMLCanvasElement, onLost: () => void, onProgress: (done: number) => void = () => {}) {
+export async function createStage(canvas: HTMLCanvasElement, flavour: Flavour, onLost: () => void, onProgress: (done: number) => void = () => {}) {
   // transparent, so huge words can sit behind the bottle
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NoToneMapping;
@@ -36,24 +37,52 @@ export async function createStage(canvas: HTMLCanvasElement, onLost: () => void,
   });
 
   let steps = 0;
-  const step = () => onProgress(Math.min(1, ++steps / 10));
+  const step = () => onProgress(Math.min(1, ++steps / 12));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.02, 8);
   const lighting = createLighting(renderer, scene);
   const [bottle, kitchen] = await Promise.all([
-    loadBottle(renderer, lighting.reflections).then((b) => (step(), b)),
-    createKitchen(renderer, Math.min(innerWidth, innerHeight) < 768, step),
+    loadBottle(renderer, lighting.reflections, first).then((b) => (step(), b)),
+    createKitchen(renderer, Math.min(innerWidth, innerHeight) < 768, flavour, step),
   ]);
-  const fruits = createFruits();
-  const rain = createRain(innerWidth < 768 ? 46 : 84);
+  let dirty = true;
+  const rain = createRain(innerWidth < 768 ? 46 : 84, flavour.slice);
   // fruits and slices ride on the camera, so they frame the same on every screen
-  camera.add(...fruits, rain.object);
+  const fruitsOf = createFruits(camera);
+  let fruits = fruitsOf(flavour);
+  camera.add(rain.object);
+
+  // ---- changing the flavour: load, then one move of CHANGE seconds
+  const CHANGE = 1.5;
+  let wearing = flavour, coming: Flavour | null = null, change = 0;
+  function changeTo(k: number) {
+    if (!coming) return;
+    const half = change < 0.5 && k >= 0.5;
+    change = k;
+    bottle.change(k);
+    kitchen.change(k);
+    lighting.change(k);
+    if (half) {
+      for (const fruit of fruits) fruit.visible = false;
+      fruits = fruitsOf(coming);
+      rain.change(coming.slice);
+    }
+    if (k >= 1) coming = null;
+    dirty = true;
+  }
+  if (flavour !== first) {
+    await bottle.prepare(flavour);
+    bottle.begin(flavour);
+    bottle.change(0.5);
+    bottle.change(1);
+  }
+  lighting.begin(flavour.rim);
+  lighting.change(1);
   scene.add(camera, kitchen.object, bottle.object);
 
   const timelines = { desktop: createTimeline(false), mobile: createTimeline(true) };
   const pose = {} as Pose;
   let width = 1, height = 1, ratio = 1;
-  let dirty = true;
   let time = 0;
   let rise = 0;
   let clock = 0;
@@ -77,22 +106,23 @@ export async function createStage(canvas: HTMLCanvasElement, onLost: () => void,
     dirty = true;
   }
 
-  /** Four fruits rise, circle the bottle and dive into the stream. */
+  /** The fruits of this flavour rise, circle the bottle and dive into the stream. */
   function placeFruits() {
     const on = pose.fruit > 0.001 && pose.fruit < 1.999;
     const arrive = Math.min(1, pose.fruit), press = Math.max(0, pose.fruit - 1);
     const phone = isMobile();
     const depth = 0.7, h = 2 * depth * HALF, w = h * camera.aspect;
-    for (let i = 0; i < 4; i++) {
+    const n = fruits.length, gap = n > 1 ? 0.36 / (n - 1) : 0;
+    for (let i = 0; i < n; i++) {
       const fruit = fruits[i]!;
       fruit.visible = on;
       if (!on) continue;
-      const a = (i / 4) * Math.PI * 2 + 0.6 + pose.fruitTurn * Math.PI * 2.2;
-      const go = smooth(span(press, i * 0.12, 0.64 + i * 0.12));
+      const a = (i / n) * Math.PI * 2 + 0.6 + pose.fruitTurn * Math.PI * 2.2;
+      const go = smooth(span(press, i * gap, 0.64 + i * gap));
       const orbit = Math.min(w * (phone ? 0.36 : 0.27), h * 0.5);
       const x = Math.cos(a) * orbit, z = Math.sin(a) * orbit * 0.62;
       const y = Math.sin(a * 1.0 + 0.6) * h * 0.1 - h * 0.02;
-      fruit.position.set(lerp(x, 0, go), lerp(lerp(-h * 0.9, y, smooth(span(arrive, i * 0.1, 0.7 + i * 0.1))), h * 0.62, go), -depth + lerp(z, 0, go));
+      fruit.position.set(lerp(x, 0, go), lerp(lerp(-h * 0.9, y, smooth(span(arrive, i * gap * 0.83, 0.7 + i * gap * 0.83))), h * 0.62, go), -depth + lerp(z, 0, go));
       fruit.scale.setScalar(h * (phone ? 0.066 : 0.088) * (1 - go * 0.86));
       fruit.rotation.set(0.3 + a * 0.4, a * 1.6 + clock * 0.15, 0);
       if (go > 0.98) fruit.visible = false;
@@ -180,6 +210,33 @@ export async function createStage(canvas: HTMLCanvasElement, onLost: () => void,
     shake() {
       shake = 0;
     },
+    /** Loads everything a flavour needs, and returns the move that puts it on. */
+    async prepare(next: Flavour) {
+      const [table] = await Promise.all([kitchen.prepare(next), bottle.prepare(next)]);
+      const added = fruitsOf(next);
+      for (const fruit of added) {
+        fruit.traverse((o) => {
+          if (!(o instanceof THREE.Mesh)) return;
+          const { map, bumpMap } = o.material as THREE.MeshStandardMaterial;
+          if (map) renderer.initTexture(map);
+          if (bumpMap) renderer.initTexture(bumpMap);
+        });
+      }
+      await renderer.compileAsync(table.near, camera, scene);
+      return (instant: boolean) => {
+        if (coming) changeTo(1); // finish the one before
+        if (next === wearing) return;
+        wearing = coming = next;
+        change = 0;
+        bottle.begin(next);
+        kitchen.begin(table);
+        lighting.begin(next.rim);
+        if (instant) {
+          changeTo(0.5);
+          changeTo(1);
+        }
+      };
+    },
     /** Called from the shared ticker. `delta` in seconds. */
     tick(delta: number) {
       const k = 1 - Math.exp(-delta * 8); // frame-rate independent damping
@@ -195,6 +252,7 @@ export async function createStage(canvas: HTMLCanvasElement, onLost: () => void,
         if (shake > 1.8) shake = -1;
         dirty = true;
       }
+      if (coming) changeTo(Math.min(1, change + Math.min(delta, 0.05) / CHANGE));
       // things that move by themselves: leaves' shadow in the kitchen, fruit, falling slices
       const alive = pose.room > 0.01 || pose.rain > 0.01 || (pose.fruit > 0 && pose.fruit < 2);
       if (alive) {

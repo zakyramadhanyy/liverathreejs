@@ -1,5 +1,5 @@
 ---
-import { film, product, site } from '../content/product';
+import { product, site, ui } from '../content/product';
 interface Props { title: string; description: string; index?: boolean }
 const { title, description, index = true } = Astro.props;
 const image = new URL('/og.jpg', site.url).href;
@@ -9,7 +9,7 @@ const data = {
   '@type': 'Product',
   name: `${product.name} ${product.volume}`,
   brand: { '@type': 'Brand', name: site.brand },
-  description: film.hero.body,
+  description: ui.pageDescription,
   image,
   size: product.volume,
   url: site.url,

@@ -5,6 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { acts, at, clamp01, lerp, smooth, span, stills, type Act } from '../scene/timeline';
 import type { Stage } from '../scene/Stage';
+import { first, picture, type Flavour } from '../content/flavours';
+import { asked, dress, onPick, remember } from './flavour';
 
 const root = document.documentElement;
 const $ = <T extends Element = HTMLElement>(selector: string, from: ParentNode = document) => from.querySelector<T & HTMLElement>(selector)!;
@@ -64,7 +66,8 @@ let ranges: Range[] = [];
 let light: Range = { start: 0, end: 0 };
 const name = $('.hero .name'), brand = $('.nav .brand'), tab = $('.tab');
 const word = $('[data-word]'), docked = $('.carry .docked'), win = $('[data-window]');
-const slides = $$('[data-slide]'), thumbs = $$('[data-thumbs] img'), cover = $('.cover');
+const cover = $('.cover');
+let slides = $$('[data-slide]'), thumbs = $$('[data-thumbs] img'); // their number follows the flavour
 const mark = $('[data-wordmark]'), markI = $('.i', mark), draft = $('.draft'), drafts = $('.sketches');
 const simple = $('[data-simple]'), cream = $('.cream'), peel = $('.peel');
 const skin = $('.skin'), halves = $$('.half', skin), track = $('[data-track]');
@@ -403,20 +406,69 @@ function film(live: Stage) {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   ScrollTrigger.refresh();
   settle();
+
+  picker(live, () => void prepare(), (shift) => {
+    ScrollTrigger.refresh();
+    if (Math.abs(shift) > 0.5) lenis.scrollTo(scrollY + shift, { immediate: true, force: true });
+    settle();
+  });
 }
 
 /** Opens the pictures one by one while nothing else happens, so none is decoded mid-scroll. */
 async function prepare() {
+  const flavour = current;
   const pictures = $$('main img') as HTMLImageElement[];
-  for (const name of ['kulit', 'daun', 'bingkai']) {
-    const picture = new Image();
-    picture.src = `/stills/${name}.v1.webp`;
-    pictures.unshift(picture);
+  for (const src of [picture(flavour, 'kulit'), '/stills/daun.v1.webp', '/stills/bingkai.v1.webp']) {
+    const image = new Image();
+    image.src = src;
+    pictures.unshift(image);
   }
-  for (const picture of pictures) {
-    picture.loading = 'eager';
-    await picture.decode().catch(() => {});
+  for (const image of pictures) {
+    if (flavour !== current) return; // another flavour was chosen, with its own pictures
+    image.loading = 'eager';
+    await image.decode().catch(() => {});
   }
+}
+
+// ---------------------------------------------------------------- the flavour
+let current = first;
+let picked: (flavour: Flavour) => void = () => {};
+onPick((flavour) => picked(flavour));
+/** Words and pictures of a flavour, without moving what the visitor is looking at. */
+function wear(flavour: Flavour, settle?: (shift: number) => void) {
+  const here = sections.findLast((s) => s.getBoundingClientRect().top <= innerHeight / 2) ?? sections[0]!;
+  const before = here.getBoundingClientRect().top;
+  dress(flavour);
+  slides = $$('[data-slide]');
+  thumbs = $$('[data-thumbs] img');
+  settle?.(here.getBoundingClientRect().top - before);
+}
+
+/** `put` finishes the change on the page. Without 3D only the words and pictures change. */
+function picker(live: Stage | undefined, put: () => void, settle?: (shift: number) => void) {
+  let turn = 0;
+  picked = async (flavour) => {
+    const mine = ++turn;
+    remember(flavour);
+    root.classList.add('mixing');
+    const moving = root.classList.contains('motion');
+    try {
+      const go = await live?.prepare(flavour);
+      if (mine !== turn) return; // a newer choice is loading
+      go?.(!moving);
+    } catch (error) {
+      console.warn('This flavour could not be loaded:', error);
+      if (mine !== turn) return;
+      remember(current);
+      wear(current, settle);
+      root.classList.remove('mixing');
+      return;
+    }
+    current = flavour;
+    wear(flavour, settle);
+    root.classList.remove('mixing');
+    put();
+  };
 }
 
 /** Reduced motion: every scene as one still picture, normal scrolling. */
@@ -437,22 +489,27 @@ function quiet(live: Stage) {
     clearTimeout(timer);
     timer = window.setTimeout(draw, 200);
   });
+  picker(live, draw);
 }
 
 function fallBack() {
   root.classList.remove('motion', 'is-live', 'light');
   loader.remove();
   $('#notice').hidden = false;
-  for (const el of $$('[style]')) if (!el.style.getPropertyValue('--len')) el.removeAttribute('style');
+  for (const el of $$('body [style]')) if (!el.style.getPropertyValue('--len') && !el.closest('.flavours')) el.removeAttribute('style');
+  for (const name of ['--brand', '--tab']) root.style.removeProperty(name);
+  picker(undefined, () => {});
 }
 
 async function start() {
   (window as { filmStarted?: boolean }).filmStarted = true;
   for (const path of $$('.draft path, .draft circle, .sketch path, .sketch circle')) path.setAttribute('pathLength', '1');
   for (const el of $$('[data-reveal]')) seen.observe(el);
+  current = asked();
+  if (current !== first) wear(current);
   try {
     const { createStage } = await import('../scene/Stage');
-    const live = await createStage(canvas, fallBack, (done) => loader.style.setProperty('--load', String(done)));
+    const live = await createStage(canvas, current, fallBack, (done) => loader.style.setProperty('--load', String(done)));
     root.classList.add('is-live');
     if (root.classList.contains('motion')) {
       controls(live);

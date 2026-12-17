@@ -1,5 +1,6 @@
 // TODO: placeholder fruit, built in code until there are photos or scanned models.
 import * as THREE from 'three';
+import type { Flavour, Ingredient } from '../content/flavours';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 function random(seed: number) {
@@ -155,12 +156,182 @@ function lemon() {
   return group;
 }
 
-export function createFruits() {
-  // outer group is posed every frame, inner group keeps the resting tilt
-  return [orange(), apple(), carrot(), lemon()].map((model) => {
-    const holder = new THREE.Group();
-    holder.add(model);
-    holder.visible = false;
-    return holder;
+/** Half a watermelon: striped rind outside, flesh and seeds on the cut. */
+function watermelon() {
+  const group = new THREE.Group();
+  const rind = canvas(1024, 256, (g, rand) => {
+    g.fillStyle = '#8fb85a';
+    g.fillRect(0, 0, 1024, 256);
+    for (let i = 0; i < 14; i++) {
+      const x = (i + 0.5) * (1024 / 14);
+      for (let k = 0; k < 3; k++) {
+        g.strokeStyle = ['rgba(40,96,44,.55)', 'rgba(28,78,34,.8)', '#1d4a22'][k]!;
+        g.lineWidth = [38, 26, 13][k]!;
+        g.beginPath();
+        g.moveTo(x, 0);
+        for (let y = 0; y <= 256; y += 12) g.lineTo(x + (rand() - 0.5) * 20, y);
+        g.stroke();
+      }
+    }
+  }, 41, true);
+  const cut = canvas(1024, 1024, (g, rand) => {
+    const ring = (r: number, colour: string) => {
+      g.fillStyle = colour;
+      g.beginPath();
+      g.arc(512, 512, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    ring(512, '#2f6a2c');
+    ring(494, '#b9d47c');
+    ring(474, '#f4f2cf');
+    ring(446, '#f79b92');
+    ring(424, '#e9424b');
+    for (let i = 0; i < 700; i++) {
+      const a = rand() * 6.283, r = Math.sqrt(rand()) * 410;
+      g.fillStyle = i % 2 ? 'rgba(255,128,124,.2)' : 'rgba(196,20,34,.16)';
+      g.beginPath();
+      g.arc(512 + Math.cos(a) * r, 512 + Math.sin(a) * r, 4 + rand() * 16, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (const [count, r] of [[9, 205], [15, 285], [19, 355]] as const) {
+      for (let i = 0; i < count; i++) {
+        g.save();
+        g.translate(512, 512);
+        g.rotate(((i + rand() * 0.5) / count) * Math.PI * 2);
+        g.fillStyle = '#22130f';
+        g.beginPath();
+        g.ellipse(r + (rand() - 0.5) * 40, 0, 15, 8, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+    }
+  }, 43, true);
+  const body = lathe((t) => [Math.sin((t * Math.PI) / 2) * 1.1, -Math.cos((t * Math.PI) / 2) * 1.04 + 0.35], 18, 48);
+  const face = new THREE.CircleGeometry(1.1, 48).rotateX(-Math.PI / 2).translate(0, 0.35, 0);
+  group.add(new THREE.Mesh(body, material(rind, 0.34)), new THREE.Mesh(face, material(cut, 0.3)));
+  group.rotation.set(0.95, 0, 0.35);
+  return group;
+}
+
+/** A soft leaf, stem at the origin, growing along +y. `thin` sharpens it into a blade. */
+function leafShape(length: number, width: number, curl: number, thin: boolean) {
+  const g = new THREE.PlaneGeometry(1, 1, thin ? 2 : 8, thin ? 7 : 14).translate(0, 0.5, 0);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const s = p.getX(i) * 2, t = p.getY(i);
+    const w = width * (thin ? 1 - t ** 1.6 : Math.sin(Math.PI * Math.min(0.999, t ** 0.72)) ** 0.6);
+    p.setXYZ(i, (s * w) / 2, t * length, -curl * length * t * t + 0.2 * w * s * s + (thin ? 0 : Math.sin(t * 17 + s * 3) * Math.abs(s) * 0.02 * length));
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function pineapple() {
+  const group = new THREE.Group();
+  const around = 120, rows = 84;
+  const g = new THREE.CylinderGeometry(1, 1, 1, around, rows, false);
+  const p = g.getAttribute('position');
+  const colours = new Float32Array(p.count * 3);
+  const gold = new THREE.Color('#e0a526'), groove = new THREE.Color('#6b4318'), green = new THREE.Color('#7d8a2c'), dry = new THREE.Color('#efcb72');
+  const c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const a = Math.atan2(p.getX(i), p.getZ(i)), u = a / (Math.PI * 2), v = p.getY(i) + 0.5;
+    const flat = Math.hypot(p.getX(i), p.getZ(i)); // 0 on the caps' centres
+    const m = (((u * 8 + v * 5.2) % 1) + 1) % 1, n = (((u * 8 - v * 5.2) % 1) + 1) % 1;
+    const edge = Math.min(1 - Math.abs(m * 2 - 1), 1 - Math.abs(n * 2 - 1));
+    const spike = Math.max(0, 1 - ((m - 0.5) ** 2 + (n - 0.5) ** 2) * 60);
+    const body = (1 - Math.abs(v * 2 - 1) ** 3.2) ** 0.42 * (1 - 0.06 * v);
+    const r = 0.74 * flat * body * (0.94 + 0.065 * Math.min(1, edge * 2.6) ** 0.6 + 0.03 * spike);
+    p.setXYZ(i, Math.sin(a) * r, v * 1.75 - 1.2, Math.cos(a) * r);
+    c.copy(groove).lerp(gold, Math.min(1, edge * 2.2)).lerp(green, 0.55 * Math.max(0, 1 - v * 1.9) * Math.min(1, edge * 2)).lerp(dry, spike * 0.8);
+    c.toArray(colours, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  g.computeVertexNormals();
+  group.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, emissive: 0x3a2408, emissiveIntensity: 0.5 })));
+  const item = new THREE.Object3D();
+  item.rotation.order = 'YXZ';
+  const blades = Array.from({ length: 30 }, (_, i) => {
+    const t = i / 30; // outside to inside
+    item.position.set(0, 0.5, 0);
+    item.rotation.set(0.95 * (1 - t) ** 1.2 + 0.06, i * 2.4, 0);
+    item.updateMatrix();
+    return leafShape(0.62 + 0.5 * t, 0.24, -0.45 * (1 - t), true).applyMatrix4(item.matrix);
   });
+  group.add(new THREE.Mesh(mergeGeometries(blades), new THREE.MeshStandardMaterial({ color: 0x55883e, roughness: 0.5, side: THREE.DoubleSide, emissive: 0x1c3010, emissiveIntensity: 0.4 })));
+  group.rotation.z = -0.3;
+  return group;
+}
+
+/** Horenzo, the Japanese spinach named on the label: a small hand of leaves. */
+function spinach() {
+  const group = new THREE.Group();
+  const skin = canvas(512, 512, (g, rand) => {
+    g.fillStyle = '#2c6b26';
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = i % 2 ? 'rgba(20,66,26,.2)' : 'rgba(86,150,58,.18)';
+      g.beginPath();
+      g.arc(rand() * 512, rand() * 512, 10 + rand() * 34, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.strokeStyle = 'rgba(150,196,104,.6)';
+    for (let i = 0; i < 9; i++) {
+      g.lineWidth = 4 - i * 0.3;
+      for (const side of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(256, 490 - i * 52);
+        g.quadraticCurveTo(256 + side * 120, 450 - i * 52, 256 + side * 236, 360 - i * 52);
+        g.stroke();
+      }
+    }
+    g.strokeStyle = '#a9cf78';
+    g.lineWidth = 13;
+    g.beginPath();
+    g.moveTo(256, 512);
+    g.lineTo(256, 20);
+    g.stroke();
+  }, 47, true);
+  skin.flipY = true;
+  const item = new THREE.Object3D();
+  item.rotation.order = 'ZYX';
+  const leaves: THREE.BufferGeometry[] = [], stalks: THREE.BufferGeometry[] = [];
+  const rand = random(53);
+  for (let i = 0; i < 11; i++) {
+    const t = (i / 10) * 2 - 1, lean = -t * 0.62, length = 1.25 - Math.abs(t) * 0.25, from = 0.55 + rand() * 0.3;
+    item.rotation.set((rand() - 0.5) * 0.5, (rand() - 0.5) * 1.1, lean);
+    item.position.set(-Math.sin(lean) * from, -1.15 + Math.cos(lean) * from, (i % 3) * 0.09 - 0.09);
+    item.updateMatrix();
+    leaves.push(leafShape(length, length * 0.62, 0.16, false).applyMatrix4(item.matrix));
+    item.rotation.set(0, 0, lean);
+    item.position.set(-Math.sin(lean) * from * 0.5, -1.15 + Math.cos(lean) * from * 0.5, (i % 3) * 0.09 - 0.09);
+    item.updateMatrix();
+    stalks.push(new THREE.CylinderGeometry(0.03, 0.04, from * 1.04, 8).applyMatrix4(item.matrix));
+  }
+  const green = material(skin, 0.45);
+  green.side = THREE.DoubleSide;
+  group.add(new THREE.Mesh(mergeGeometries(leaves), green), new THREE.Mesh(mergeGeometries(stalks), new THREE.MeshStandardMaterial({ color: 0xa9c96c, roughness: 0.45 })));
+  return group;
+}
+
+const makers: Record<Ingredient, () => THREE.Group> = {
+  jeruk: orange, apel: apple, wortel: carrot, lemon, semangka: watermelon, nanas: pineapple, horenzo: spinach,
+};
+
+/** One holder per fruit, built the first time a flavour needs it. */
+export function createFruits(parent: THREE.Object3D) {
+  const made = new Map<Ingredient, THREE.Group>();
+  return (flavour: Flavour) =>
+    flavour.ingredients.map((name) => {
+      let holder = made.get(name);
+      if (!holder) {
+        // outer group is posed every frame, inner group keeps the resting tilt
+        holder = new THREE.Group();
+        holder.add(makers[name]());
+        holder.visible = false;
+        parent.add(holder);
+        made.set(name, holder);
+      }
+      return holder;
+    });
 }

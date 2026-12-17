@@ -1,4 +1,9 @@
 /* Design tokens. Components must not hardcode colours. */
+/* These follow the flavour (src/content/flavours.json); registered so they can fade. */
+@property --jus { syntax: '<color>'; inherits: true; initial-value: #f27a05; }
+@property --bara { syntax: '<color>'; inherits: true; initial-value: #6b3413; }
+@property --merah { syntax: '<color>'; inherits: true; initial-value: #e2500c; }
+@property --neon { syntax: '<color>'; inherits: true; initial-value: #ff3a12; }
 :root {
   --krem: #fdebd2;
   --gelap: #1a130f;
@@ -7,6 +12,10 @@
   --bara: #6b3413;
   --jus: #f27a05;
   --merah: #e2500c;
+  --neon: #ff3a12;
+  --pith: #ffe2ac;
+  --pith-deep: #f6b25a;
+  --kulit: url('/rasa/orange-boost/kulit.v1.webp');
   --daun: #2f5a3f;
   --redup: #a8927c;
 

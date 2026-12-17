@@ -469,7 +469,8 @@ def towel():
     return place(smooth(link(me, 'towel', MATS['towel'])), (0.052, 0.012, 0.0002), (0, 0, 7))
 
 
-def build_set():
+def build_set(near_objects=None):
+    """`near_objects` builds what lies around the bottle for another flavour; the default is Orange Boost."""
     make_materials()
     g = {k: [] for k in ('counter', 'outer', 'towel', 'near', 'wall', 'far')}
     M = MATS
@@ -490,19 +491,22 @@ def build_set():
     g['towel'].append(towel())
 
     near = g['near']
-    near.append(place(knife('knife'), (0.095, 0.142, 0.0105), (0, 0, -52)))
-    near.append(place(half_citrus('half1', 0.037, M['orange'], M['orange_face']), (0.196, -0.112, 0.033), (9, -6, 20)))
-    near.append(place(half_citrus('half2', 0.036, M['orange'], M['orange_face']), (0.262, -0.052, 0.027), (36, 30, 60)))
-    near.append(place(orange_whole('orange1', 0.038, M['orange']), (-0.228, 0.118, 0.0365), (12, 18, 0)))
-    near.append(place(orange_whole('orange2', 0.036, M['orange']), (0.335, 0.075, 0.0345), (-14, 24, 0)))
-    near.append(place(half_citrus('lemon1', 0.025, M['lemon'], M['lemon_face'], 1.18), (-0.142, -0.03, 0.0225), (14, -18, 0)))
-    near.append(place(lathe('lemon2', [(0, -0.037), (0.004, -0.0365), (0.0075, -0.034)] + [(0.0265 * math.sin(t), -0.031 * math.cos(t)) for t in np.linspace(0.42, math.pi - 0.42, 18)] + [(0.0065, 0.034), (0.003, 0.0365), (0, 0.037)], M['lemon']), (-0.183, 0.028, 0.026), (90, 0, 62)))
-    near.append(place(carrot('carrot1', 0.17, 0.0155), (-0.168, -0.107, 0.0155), (90, 0, 127)))
-    near.append(place(carrot('carrot2', 0.145, 0.013), (-0.232, -0.15, 0.013), (90, 0, 112)))
-    near.append(place(apple('apple1', 0.037), (-0.31, 0.03, 0.0305), (6, 10, 0)))
-    near.append(place(reamer('reamer'), (0.222, 0.06, 0.0165), (84, 0, 70)))
-    for i, (x, y, a) in enumerate(((0.16, -0.04, 30), (0.175, -0.028, 80), (-0.082, -0.15, 200))):
-        near.append(place(leaf_mesh(f'mint{i}', 0.03, 0.017, M['herb'], 0.2), (x, y, 0.0075), (0, 8, a)))
+    if near_objects:
+        near += near_objects()
+    else:
+        near.append(place(knife('knife'), (0.095, 0.142, 0.0105), (0, 0, -52)))
+        near.append(place(half_citrus('half1', 0.037, M['orange'], M['orange_face']), (0.196, -0.112, 0.033), (9, -6, 20)))
+        near.append(place(half_citrus('half2', 0.036, M['orange'], M['orange_face']), (0.262, -0.052, 0.027), (36, 30, 60)))
+        near.append(place(orange_whole('orange1', 0.038, M['orange']), (-0.228, 0.118, 0.0365), (12, 18, 0)))
+        near.append(place(orange_whole('orange2', 0.036, M['orange']), (0.335, 0.075, 0.0345), (-14, 24, 0)))
+        near.append(place(half_citrus('lemon1', 0.025, M['lemon'], M['lemon_face'], 1.18), (-0.142, -0.03, 0.0225), (14, -18, 0)))
+        near.append(place(lathe('lemon2', [(0, -0.037), (0.004, -0.0365), (0.0075, -0.034)] + [(0.0265 * math.sin(t), -0.031 * math.cos(t)) for t in np.linspace(0.42, math.pi - 0.42, 18)] + [(0.0065, 0.034), (0.003, 0.0365), (0, 0.037)], M['lemon']), (-0.183, 0.028, 0.026), (90, 0, 62)))
+        near.append(place(carrot('carrot1', 0.17, 0.0155), (-0.168, -0.107, 0.0155), (90, 0, 127)))
+        near.append(place(carrot('carrot2', 0.145, 0.013), (-0.232, -0.15, 0.013), (90, 0, 112)))
+        near.append(place(apple('apple1', 0.037), (-0.31, 0.03, 0.0305), (6, 10, 0)))
+        near.append(place(reamer('reamer'), (0.222, 0.06, 0.0165), (84, 0, 70)))
+        for i, (x, y, a) in enumerate(((0.16, -0.04, 30), (0.175, -0.028, 80), (-0.082, -0.15, 200))):
+            near.append(place(leaf_mesh(f'mint{i}', 0.03, 0.017, M['herb'], 0.2), (x, y, 0.0075), (0, 8, a)))
 
     # wall, shelf and the things on it
     bm = bmesh.new(); bm.faces.new([bm.verts.new(p) for p in ((-1.5, 0.5, 0), (1.5, 0.5, 0), (1.5, 0.5, 1.1), (-1.5, 0.5, 1.1))])

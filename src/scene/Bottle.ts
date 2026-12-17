@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { FULL, MID, R, type Pose } from './timeline';
+import type { Flavour } from '../content/flavours';
+import { FULL, MID, R, clamp01, smooth, type Pose } from './timeline';
 
 /** Cap centre and label centre when assembled, in R. */
 const capHome = { x: 0, y: 5.65, z: 0 };
@@ -11,13 +12,12 @@ const labelHome = { x: 0, y: 2.39, z: 1 };
 
 export const MODEL_URL = '/models/bottle-250.v1.glb';
 
+const FOAM = 512;
 /** Foam seen from above, drawn in code. */
-function foamTexture() {
-  const size = 512;
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d')!;
-  g.fillStyle = 'rgb(240,136,22)';
+function paintFoam(g: CanvasRenderingContext2D, [base, bubble, rim]: string[]) {
+  const size = FOAM;
+  g.globalAlpha = 1;
+  g.fillStyle = base!;
   g.fillRect(0, 0, size, size);
   let seed = 11;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -27,15 +27,58 @@ function foamTexture() {
     const r = 2 + rand() * rand() * 15;
     g.beginPath();
     g.arc(size / 2 + Math.cos(a) * d, size / 2 + Math.sin(a) * d, r, 0, Math.PI * 2);
-    g.fillStyle = `rgba(255,188,96,${0.2 + rand() * 0.3})`;
+    g.globalAlpha = 0.2 + rand() * 0.3;
+    g.fillStyle = bubble!;
     g.fill();
     g.lineWidth = 1.5;
-    g.strokeStyle = 'rgba(255,220,166,.65)';
+    g.globalAlpha = 0.65;
+    g.strokeStyle = rim!;
     g.stroke();
   }
-  const texture = new THREE.CanvasTexture(c);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+}
+
+/** The juice texture holds Orange Boost. Other flavours swap its five colours, light for light. */
+const STOPS = ['deep', 'mid', 'lite', 'pulp', 'bubble'] as const;
+const stopsOf = (f: Flavour) => STOPS.map((k) => new THREE.Color(f.juice[k]));
+
+const bitmaps = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+/** Decodes away from the main thread, so a flavour can load while the page moves. */
+export async function loadMap(url: string, anisotropy: number) {
+  const map = new THREE.Texture(await bitmaps.loadAsync(url));
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.flipY = false;
+  map.anisotropy = anisotropy;
+  map.needsUpdate = true;
+  map.addEventListener('dispose', () => (map.userData.gone = true));
+  return map;
+}
+
+const STRIP = 512;
+const sent = new WeakMap<THREE.Texture, Promise<void>>();
+/** Sends a picture to the GPU in strips, one per frame: a large one in a single piece stops the page for 0.1 s. */
+export function upload(renderer: THREE.WebGLRenderer, map: THREE.Texture) {
+  let done = sent.get(map);
+  if (!done) sent.set(map, (done = send(renderer, map)));
+  return done;
+}
+async function send(renderer: THREE.WebGLRenderer, map: THREE.Texture) {
+  if (renderer.properties.has(map)) return; // already drawn, like the flavour the page opened with
+  const image = map.image as ImageBitmap;
+  await new Promise(requestAnimationFrame);
+  if (map.userData.gone) return; // another flavour was chosen and this one thrown away
+  map.source.dataReady = false; // only reserve the space
+  renderer.initTexture(map);
+  map.generateMipmaps = false;
+  for (let y = 0; y < image.height; y += STRIP) {
+    const height = Math.min(STRIP, image.height - y);
+    const strip = new THREE.Texture(await createImageBitmap(image, 0, y, image.width, height, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+    await new Promise(requestAnimationFrame);
+    if (map.userData.gone) return;
+    if (y + height === image.height) map.generateMipmaps = true; // once, with the last strip
+    renderer.copyTextureToTexture(strip, map, null, new THREE.Vector2(0, y));
+    strip.image.close();
+  }
+  map.source.dataReady = true;
 }
 
 /** TODO: replace with the real neck once a photo of the open bottle exists. */
@@ -94,9 +137,9 @@ function droplets(radius: (h: number) => number) {
   const COUNT = 420;
   const dome = new THREE.SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2);
   // a drop is a small lens: dark towards the light, bright on the far side, one sharp highlight
-  const light = { value: 1 };
+  const light = { value: 1 }, tint = { value: new THREE.Color(1, 0.8, 0.55) };
   const material = new THREE.ShaderMaterial({
-    uniforms: { uLight: light },
+    uniforms: { uLight: light, uTint: tint },
     transparent: true, depthWrite: false, premultipliedAlpha: true,
     vertexShader: `
       varying vec3 vNormal;
@@ -109,6 +152,7 @@ function droplets(radius: (h: number) => number) {
     fragmentShader: `
       varying vec3 vNormal;
       uniform float uLight;
+      uniform vec3 uTint;
       void main() {
         vec3 n = normalize(vNormal);
         float edge = smoothstep(0.15, 0.95, length(n.xy));
@@ -116,7 +160,7 @@ function droplets(radius: (h: number) => number) {
         float shade = edge * smoothstep(-0.1, 0.9, side) * 0.5 + edge * 0.1;
         float glow = edge * smoothstep(0.05, 0.9, -side) * 0.6 * uLight;
         float spark = smoothstep(0.972, 0.99, dot(n, normalize(vec3(0.36, 0.5, 0.78)))) * min(1.0, uLight * 1.5);
-        gl_FragColor = vec4(vec3(1.0, 0.8, 0.55) * glow + vec3(spark), clamp(shade + glow * 0.55 + spark, 0.0, 1.0));
+        gl_FragColor = vec4(uTint * glow + vec3(spark), clamp(shade + glow * 0.55 + spark, 0.0, 1.0));
       }`,
   });
   const mesh = new THREE.InstancedMesh(dome, material, COUNT);
@@ -133,6 +177,7 @@ function droplets(radius: (h: number) => number) {
   let shown = -1;
   return {
     mesh,
+    tint: tint.value,
     set(amount: number, brightness: number) {
       mesh.visible = amount > 0.01;
       light.value = brightness;
@@ -165,7 +210,7 @@ function rig(part: THREE.Object3D, home: { x: number; y: number; z: number }, pa
   };
 }
 
-export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THREE.Texture) {
+export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THREE.Texture, original: Flavour) {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODEL_URL);
   const parts: Record<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>> = {};
   gltf.scene.traverse((o) => {
@@ -205,7 +250,12 @@ export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THR
 
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1);
   const level0 = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1);
-  const uniforms = { uLevel: { value: FULL * R }, uUnit: { value: R }, uToBottle: { value: new THREE.Matrix4() } };
+  const uniforms = {
+    uLevel: { value: FULL * R }, uUnit: { value: R }, uToBottle: { value: new THREE.Matrix4() },
+    // a change of flavour rises from the base: below uWipe the new juice, above it the old one
+    uBase: { value: stopsOf(original) }, uOld: { value: stopsOf(original) }, uNew: { value: stopsOf(original) },
+    uOldOwn: { value: 1 }, uNewOwn: { value: 1 }, uWipe: { value: -1 },
+  };
   const juice = juiceMesh.material;
   juice.map!.anisotropy = anisotropy;
   juice.emissive.set(0xffffff);
@@ -222,7 +272,23 @@ export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THR
       .replace('#include <common>', `#include <common>
         varying float vHeight;
         uniform float uLevel;
-        uniform float uUnit;
+        uniform float uUnit, uWipe, uOldOwn, uNewOwn;
+        uniform vec3 uBase[5], uOld[5], uNew[5];
+        float step01(float a, float b, float v) { return clamp((v - a) / (b - a), 0.0, 1.0); }
+        // green tells the body colours apart, blue tells pulp and foam apart
+        vec3 ramp(vec3 c, vec3 to[5], float own) {
+          vec3 o = mix(to[0], to[1], step01(uBase[0].g, uBase[1].g, c.g));
+          o = mix(o, to[2], step01(uBase[1].g, uBase[2].g, c.g));
+          o = mix(o, to[3], step01(uBase[2].b, uBase[3].b, c.b));
+          o = mix(o, to[4], step01(uBase[3].b, uBase[4].b, c.b));
+          return mix(o, c, own);
+        }
+        vec3 flavour(vec3 c, float z, float u) {
+          float front = uWipe + sin(u * 18.85 + uWipe * 2.0) * 0.12 + sin(u * 43.98 - uWipe * 3.0) * 0.05;
+          float k = smoothstep(0.16, -0.16, z - front);
+          vec3 o = mix(ramp(c, uOld, uOldOwn), ramp(c, uNew, uNewOwn), k);
+          return o + o * k * (1.0 - k) * 1.6;
+        }
         vec4 pourSample(sampler2D tex, vec2 uv) {
           float z = vHeight / uUnit;
           float level = uLevel / uUnit;
@@ -232,7 +298,8 @@ export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THR
           float squeeze = mix(1.9, 1.0, smoothstep(4.5, ${FULL.toFixed(2)}, level));
           float depth = max(level - z, 0.0) * squeeze;
           vec4 foam = texture2D(tex, vec2(uv.x, 1.0 - (${FULL.toFixed(2)} - depth) / 5.4));
-          return mix(body, foam, smoothstep(0.66, 0.54, depth));
+          vec4 c = mix(body, foam, smoothstep(0.66, 0.54, depth));
+          return vec4(flavour(c.rgb, z, uv.x), c.a);
         }`)
       .replace('#include <map_fragment>', 'diffuseColor *= pourSample(map, vMapUv);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= pourSample(emissiveMap, vEmissiveMapUv).rgb;');
@@ -243,14 +310,17 @@ export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THR
   const setCap = rig(cap, capHome, object);
   const setLabel = rig(labelMesh, labelHome, object);
 
-  const foam = foamTexture();
+  const foam = new THREE.CanvasTexture(Object.assign(document.createElement('canvas'), { width: FOAM, height: FOAM }));
+  foam.colorSpace = THREE.SRGBColorSpace;
+  const foamBrush = (foam.image as HTMLCanvasElement).getContext('2d')!;
+  paintFoam(foamBrush, original.foam);
   const surface = new THREE.Mesh(
     new THREE.CircleGeometry(1, 96).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ map: foam, emissiveMap: foam, roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0.08 }),
   );
   const stream = new THREE.Mesh(
     new THREE.CylinderGeometry(0.1 * R, 0.075 * R, 1, 20, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0xf78200, roughness: 0.3, emissive: 0xf78200, emissiveIntensity: 0.2 }),
+    new THREE.MeshStandardMaterial({ color: original.juice.mid, roughness: 0.3, emissive: original.juice.mid, emissiveIntensity: 0.2 }),
   );
   const neck = genericNeck(shell);
   // drops sit on the outside of the plastic, not on the juice
@@ -262,14 +332,53 @@ export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THR
   pivot.rotation.order = 'XZY';
   pivot.add(object);
 
+  // ---- flavours: the model carries the original label, the others load when chosen
+  const labels = new Map<string, THREE.Texture>([[original.id, label.map!]]);
+  const sheen = juice.sheenColor.clone();
+  let now = original, next: Flavour | null = null, spin = 0;
+  const wear = (f: Flavour) => {
+    label.map = label.emissiveMap = labels.get(f.id)!;
+    paintFoam(foamBrush, f.foam);
+    foam.needsUpdate = true;
+    for (const part of [stream.material.color, stream.material.emissive]) part.set(f.juice.mid);
+    if (f === original) juice.sheenColor.copy(sheen);
+    else juice.sheenColor.set(f.juice.lite);
+    dew.tint.set(f.foam[2]!).convertLinearToSRGB(); // the drops are drawn without colour management
+  };
+
   return {
+    async prepare(f: Flavour) {
+      if (labels.has(f.id)) return;
+      const map = await loadMap(`/rasa/${f.id}/label.v1.webp`, anisotropy);
+      renderer.initTexture(map);
+      labels.set(f.id, map);
+    },
+    /** From the current flavour to `f`; then call `change` with 0 to 1. */
+    begin(f: Flavour) {
+      next = f;
+      uniforms.uOld.value = stopsOf(now);
+      uniforms.uOldOwn.value = now === original ? 1 : 0;
+      uniforms.uNew.value = stopsOf(f);
+      uniforms.uNewOwn.value = f === original ? 1 : 0;
+    },
+    change(k: number) {
+      if (!next) return;
+      uniforms.uWipe.value = -0.4 + smooth(clamp01(k / 0.92)) * 6.4;
+      spin = smooth(k) * Math.PI * 2;
+      // the label changes while it faces away
+      if (k >= 0.5 && now !== next) wear((now = next));
+      if (k >= 1) {
+        next = null;
+        spin = 0;
+      }
+    },
     object: pivot,
     /** `turn` is what the visitor added by dragging or shaking. */
     apply(pose: Pose, turn: number, shakeRoll: number, shakeLift: number) {
       pivot.visible = pose.bottle > 0.5;
       if (!pivot.visible) return;
       pivot.position.y = pose.lift + shakeLift;
-      pivot.rotation.set(pose.pitch, pose.spin + turn, pose.roll + shakeRoll);
+      pivot.rotation.set(pose.pitch, pose.spin + turn + spin, pose.roll + shakeRoll);
       pivot.updateMatrixWorld(true);
 
       const full = pose.fill >= 0.999;
@@ -301,6 +410,7 @@ export async function loadBottle(renderer: THREE.WebGLRenderer, reflections: THR
       neck.visible = pose.capY > 0.02;
     },
     dispose() {
+      for (const map of labels.values()) map.dispose();
       pivot.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         o.geometry.dispose();

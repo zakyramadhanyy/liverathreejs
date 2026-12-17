@@ -8,9 +8,14 @@ import Split from '../components/Split.astro';
 import ScrollHint from '../components/ScrollHint.astro';
 import OrderButton from '../components/OrderButton.astro';
 import { outline } from '../content/outline';
+import { first, galleryOf, picture, pillsOf, wordsOf, type Word } from '../content/flavours';
 import { film, product, site, ui } from '../content/product';
+import Flavours from '../components/Flavours.astro';
 const { hero, dark, fruit, carry, kitchen, shake, dew, peel, cards, steps, posters, order, end } = film;
 const word = site.brand.toUpperCase();
+// data-f marks text that changes with the flavour; the page is served with the first one
+const w = wordsOf(first);
+const slides = galleryOf(first);
 // Every act is a tall section. Its frame stays on screen while the scroll drives the act.
 // data-t="in, in end, out, out end" inside the act, 0 to 1; data-fx picks how the element enters.
 ---
@@ -18,7 +23,7 @@ const word = site.brand.toUpperCase();
 <html lang="id">
   <head>
     <Head title={ui.pageTitle} description={ui.pageDescription} />
-    <link rel="preload" as="image" href="/poster.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href={picture(first, 'poster')} fetchpriority="high" />
     <script is:inline>
       document.documentElement.classList.add('js');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
@@ -49,16 +54,19 @@ const word = site.brand.toUpperCase();
       <section class="act" data-act="pembuka" style="--len: 1.5; --len-m: 1.4">
         <span id="awal" class="anchor"></span>
         <div class="frame hero">
-          <img class="poster" src="/poster.webp" alt="" width="1600" height="1000" fetchpriority="high" />
+          <img class="poster" src={picture(first, 'poster')} alt="" width="1600" height="1000" fetchpriority="high" />
           <p class="eyebrow" data-t="-1,-1,.12,.26">{hero.eyebrow}</p>
           <h1 class="name">{hero.title}</h1>
-          <p class="lead" data-t="-1,-1,.14,.34" data-fx="lines">{hero.body}</p>
+          <p class="lead" data-t="-1,-1,.14,.34" data-fx="lines" data-f="lead">{w.lead}</p>
           <div class="glass" data-t="-1,-1,.1,.28">
             <p>{hero.card.map((l) => <>{l}<br /></>)}</p>
-            <p class="right">{hero.note}<br />{product.volume}</p>
+            <div class="pick">
+              <p><span data-f="name">{w.name}</span><span>{product.volume}</span></p>
+              <Flavours group="hero" />
+            </div>
           </div>
           <ScrollHint data-t="-1,-1,.08,.2" />
-          <div class="turn" tabindex="0" role="img" aria-label={ui.bottleDescription} data-t="-1,-1,.3,.4"></div>
+          <div class="turn" tabindex="0" role="img" aria-label={w.bottle} data-f-label data-t="-1,-1,.3,.4"></div>
         </div>
       </section>
 
@@ -66,7 +74,7 @@ const word = site.brand.toUpperCase();
         <span id="buah" class="anchor" style="top: 26%"></span>
         <div class="frame sides">
           <h2 class="cap left" data-t="0,.18,.8,.93" data-fx="lines">{dark.title.map((l) => <span class="line">{l}</span>)}</h2>
-          <p class="body right" data-t=".06,.24,.78,.9" data-fx="lines">{dark.body}</p>
+          <p class="body right" data-t=".06,.24,.78,.9" data-fx="lines" data-f="dark">{w.dark}</p>
         </div>
       </section>
 
@@ -74,7 +82,7 @@ const word = site.brand.toUpperCase();
         <div class="frame crown">
           <div class="stack">
             <h2 class="big" data-t=".02,.16,.9,.98" data-fx="blur"><Split lines={[fruit.title]} /></h2>
-            <p class="tag" data-t=".14,.22,.9,.97">{fruit.tag}</p>
+            <p class="tag" data-t=".14,.22,.9,.97" data-f="list">{w.list}</p>
           </div>
           <p class="aside" data-t=".26,.36,.86,.95" data-fx="lines">{fruit.note.map((l) => <span class="line">{l}</span>)}</p>
         </div>
@@ -86,13 +94,13 @@ const word = site.brand.toUpperCase();
           <div class="window" data-window>
             <span class="pin"></span>
             <div class="slides">
-              {carry.slides.map((s, i) => (
-                <figure data-slide={i}>
-                  <img src={`/stills/${s.src}.v1.webp`} alt={s.alt} width="880" height="1120" loading="lazy" decoding="async" />
-                  {s.name && <figcaption><strong>{s.name}</strong>{s.line && <span>{s.line}</span>}</figcaption>}
+              {slides.map((s) => (
+                <figure data-slide>
+                  <img src={s.src} alt={s.alt} width="880" height="1120" loading="lazy" decoding="async" />
+                  <figcaption hidden={!s.name}><strong>{s.name}</strong><span>{s.line}</span></figcaption>
                 </figure>
               ))}
-              <div class="cover" data-slide={carry.slides.length}>
+              <div class="cover" data-slide>
                 <p class="cover-title">{carry.cover.title}</p>
                 <p class="cover-issue">{carry.cover.issue}</p>
                 <p class="cover-lead">{carry.cover.lead.map((l) => <span class="line">{l}</span>)}</p>
@@ -101,7 +109,7 @@ const word = site.brand.toUpperCase();
             </div>
           </div>
           <div class="thumbs" data-thumbs aria-hidden="true">
-            {carry.slides.map((s) => <img src={`/stills/${s.src}.v1.webp`} alt="" width="88" height="112" loading="lazy" decoding="async" />)}
+            {slides.map((s) => <img src={s.src} alt="" width="88" height="112" loading="lazy" decoding="async" />)}
           </div>
           <ScrollHint data-t=".04,.08,.8,.85" />
         </div>
@@ -134,7 +142,9 @@ const word = site.brand.toUpperCase();
           <div class="draft" aria-hidden="true" data-t=".55,.6,.955,.985">
             <svg class="sketches" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" data-t=".6,.68,.72,.78">
               <g transform="translate(1180 210)"><circle r="92" /><circle r="84" /><circle r="12" />{Array.from({ length: 10 }, (_, i) => <path d="M0 -14 L-20 -74 Q0 -86 20 -74 Z" transform={`rotate(${i * 36})`} />)}<path d="M-150 0H150M0 -130V130" class="thin" /></g>
-              <g transform="translate(640 640) rotate(-24)"><path d="M-120 0 Q-40 -34 70 -32 Q96 -30 96 0 Q96 30 70 32 Q-40 34 -120 0Z" /><path d="M-60 -16l4 12M-20 -22l5 18M24 -27l4 20M56 12l5 18M0 8l4 16M96 -8 Q130 -40 156 -44M97 0 Q140 -6 168 -2M96 8 Q126 26 152 40" /></g>
+              <g data-i="semangka" data-off transform="translate(650 620) rotate(14)"><path d="M0 -104 L-92 62 Q0 112 92 62 Z" /><path d="M-82 46 Q0 92 82 46M-74 32 Q0 74 74 32" /><path d="M-6 -42l6 14l6 -14zM-34 4l6 14l6 -14zM22 4l6 14l6 -14zM-6 26l6 14l6 -14z" /></g>
+              <g data-i="nanas" data-off transform="translate(650 650) rotate(-18)"><path d="M0 -64 Q58 -62 62 8 Q62 88 0 92 Q-62 88 -62 8 Q-58 -62 0 -64Z" /><path d="M-56 -28L30 84M-30 -58L58 46M8 -64L62 4M56 -28L-30 84M30 -58L-58 46M-8 -64L-62 4" /><path d="M0 -64 Q-12 -112 -56 -128 Q-28 -92 -14 -62M0 -64 Q-4 -126 0 -158 Q14 -118 4 -64M0 -64 Q12 -112 56 -128 Q28 -92 14 -62" /></g>
+              <g data-i="wortel" transform="translate(640 640) rotate(-24)"><path d="M-120 0 Q-40 -34 70 -32 Q96 -30 96 0 Q96 30 70 32 Q-40 34 -120 0Z" /><path d="M-60 -16l4 12M-20 -22l5 18M24 -27l4 20M56 12l5 18M0 8l4 16M96 -8 Q130 -40 156 -44M97 0 Q140 -6 168 -2M96 8 Q126 26 152 40" /></g>
               <g transform="translate(1200 650)"><path d="M0 -62 Q30 -92 66 -66 Q104 -34 78 34 Q54 92 14 80 Q0 74 -14 80 Q-54 92 -78 34 Q-104 -34 -66 -66 Q-30 -92 0 -62Z" /><path d="M0 -62 Q2 -92 18 -106M-46 -30 Q-58 0 -46 30" /></g>
               <g transform="translate(620 210) rotate(18)"><path d="M-92 0 Q-78 -8 -66 -30 Q-34 -62 6 -60 Q50 -56 70 -22 Q80 -8 94 -4 Q98 2 90 8 Q78 12 70 26 Q48 58 4 60 Q-38 60 -66 28 Q-76 8 -92 0Z" /><path d="M-60 -60 H64 M-60 -66V-54M64 -66V-54" class="thin" /></g>
             </svg>
@@ -153,7 +163,7 @@ const word = site.brand.toUpperCase();
           <h2 class="title" data-t=".26,.42,.84,.93" data-fx="blur"><Split lines={shake.title} /></h2>
           <p class="body" data-t=".34,.46,.82,.9" data-fx="lines">{shake.body}</p>
           <button class="button dark" type="button" data-shake data-t=".38,.46,.82,.9">{shake.button}</button>
-          <div class="turn" tabindex="0" role="img" aria-label={ui.bottleDescription} data-t=".36,.4,.84,.88"></div>
+          <div class="turn" tabindex="0" role="img" aria-label={w.bottle} data-f-label data-t=".36,.4,.84,.88"></div>
         </div>
       </section>
 
@@ -182,7 +192,7 @@ const word = site.brand.toUpperCase();
             <p class="cap" data-t=".5,.6,2,2">{peel.eyebrow}</p>
             <h2 class="huge" data-simple>{peel.word}</h2>
           </div>
-          <p class="body" data-t=".54,.66,2,2" data-fx="lines">{peel.body.map((l) => <span class="line">{l}</span>)}</p>
+          <p class="body" data-t=".54,.66,2,2" data-fx="lines"><span class="line" data-f="peel">{w.peel}</span>{peel.body.map((l) => <span class="line">{l}</span>)}</p>
           <div class="skin" aria-hidden="true"><div class="half upper"><i></i></div><div class="half lower"><i></i></div></div>
           <ScrollHint />
         </div>
@@ -191,12 +201,12 @@ const word = site.brand.toUpperCase();
       <section class="cards">
         <article class="green" data-reveal>
           <h3 class="cap">{cards.count.title.map((l) => <span class="line">{l}</span>)}</h3>
-          <p>{cards.count.body}</p>
-          <b aria-hidden="true">{cards.count.number}</b>
+          <p data-f="only">{w.only}</p>
+          <b aria-hidden="true" data-f="number">{w.number}</b>
         </article>
         <article data-reveal>
           <h3 class="cap">{cards.list.title.map((l) => <span class="line">{l}</span>)}</h3>
-          <ul class="pills">{cards.list.items.map((x) => <li>{x}</li>)}</ul>
+          <ul class="pills">{pillsOf(first).map((x) => <li>{x}</li>)}</ul>
           <p>{cards.list.body}</p>
         </article>
         <article data-reveal>
@@ -216,7 +226,7 @@ const word = site.brand.toUpperCase();
           {steps.rows.map((r) => (
             <li data-row>
               <div><h3>{r.title}</h3><p>{r.body}</p></div>
-              <img src={`/stills/${r.src}.v1.webp`} alt={r.alt} width="760" height="620" loading="lazy" decoding="async" />
+              <img src={picture(first, r.src)} data-still={r.src} alt={r.alt} width="760" height="620" loading="lazy" decoding="async" />
             </li>
           ))}
         </ol>
@@ -227,8 +237,13 @@ const word = site.brand.toUpperCase();
           <div class="track" data-track>
             {posters.map((p) => (
               <figure class:list={[p.wide ? 'wide' : 'tall']}>
-                <img src={`/stills/${p.src}.v1.webp`} alt={p.alt} width={p.wide ? 1440 : 720} height="960" loading="lazy" decoding="async" />
-                {p.title && <figcaption><strong>{p.title.map((l) => <span class="line">{l}</span>)}</strong><small>{p.foot}</small></figcaption>}
+                <img src={picture(first, p.src)} data-still={p.src} alt={p.alt} width={p.wide ? 1440 : 720} height="960" loading="lazy" decoding="async" />
+                {(p.title || p.word) && (
+                  <figcaption>
+                    <strong>{p.title ? p.title.map((l) => <span class="line">{l}</span>) : <span class="line" data-f={p.word}>{w[p.word as Word]}</span>}</strong>
+                    {p.foot ? <small>{p.foot}</small> : <small data-f={p.src === 'buah' ? 'fruit' : 'list'}>{p.src === 'buah' ? w.fruit : w.list}</small>}
+                  </figcaption>
+                )}
               </figure>
             ))}
           </div>
@@ -243,22 +258,26 @@ const word = site.brand.toUpperCase();
           <div class="buy-head">
             <p class="eyebrow">{order.eyebrow}</p>
             <h2 class="name">{order.title}</h2>
-            <p class="chips" data-t=".34,.46,2,2">{order.chips.map((c) => <span>{c}</span>)}</p>
+            <div class="chips" data-t=".34,.46,2,2"><Flavours group="pesan" names /></div>
           </div>
           <div class="buy-left" data-t=".42,.58,2,2">
-            <h3>{product.name}</h3>
-            <p>{order.body}</p>
+            <h3><span data-f="name">{w.name}</span> {product.volume}</h3>
+            <p data-f="order">{w.order}</p>
             {product.price && <p class="price">{product.price}</p>}
             {product.delivery && <p>{product.delivery}</p>}
             <OrderButton label={ui.orderNow} />
           </div>
-          <ul class="buy-right" data-t=".46,.62,2,2">{order.points.map((x) => <li>{x}</li>)}</ul>
-          <div class="turn" tabindex="0" role="img" aria-label={ui.bottleDescription}></div>
+          <ul class="buy-right" data-t=".46,.62,2,2"><li data-f="count">{w.count}</li>{order.points.map((x) => <li>{x}</li>)}</ul>
+          <div class="turn" tabindex="0" role="img" aria-label={w.bottle} data-f-label></div>
         </div>
       </section>
 
       <section class="spec">
-        <dl>{order.spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl>
+          <div><dt>{ui.flavour}</dt><dd data-f="name">{w.name}</dd></div>
+          <div><dt>{ui.ingredients}</dt><dd data-f="list">{w.list}</dd></div>
+          {order.spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
       </section>
 
       <footer class="act flow end" data-act="penutup">
@@ -267,7 +286,7 @@ const word = site.brand.toUpperCase();
           <p class="cap second" data-reveal>{end.body.map((l) => <span class="line">{l}</span>)}</p>
           <OrderButton label={ui.orderNamed} fallback="#pesan" />
         </div>
-        <p class="fine"><b>{site.brand}</b><span>{product.name} {product.volume}</span></p>
+        <p class="fine"><b>{site.brand}</b><span>{product.name} <span data-f="name">{w.name}</span> {product.volume}</span></p>
       </footer>
     </main>
     <p id="notice" role="status" hidden>{ui.loadFailed}</p>
