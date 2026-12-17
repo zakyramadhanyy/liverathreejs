@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const flavours = JSON.parse(readFileSync(new URL('../src/content/flavours.json', import.meta.url), 'utf8')) as { id: string; ingredients: string[]; label: unknown }[];
 
-const shop = JSON.parse(readFileSync(new URL('../src/content/packages.json', import.meta.url), 'utf8')) as { shop: string; packages: { id: string; price: string; sold: string; url: string | null; back: string[]; front: string[] }[] };
+const shop = JSON.parse(readFileSync(new URL('../src/content/packages.json', import.meta.url), 'utf8')) as { shop: string; packages: { id: string; price: string; discount: string; sold: string; url: string | null; back: string[]; front: string[] }[] };
 
 type Live = { stage: { pose: Record<string, number>; input: { turn: number } }; scrollOf: (act: string, p: number) => number };
 declare global {
@@ -52,6 +52,12 @@ test('does not ship unconfirmed copy', async ({ request }) => {
   for (const text of ['konfirmasi', 'TODO', 'lorem']) expect(html).not.toContain(text);
 });
 
+/** Equal up to one rounding step: a value right on the edge may round either way. */
+function samePose(now: Record<string, number>, before: Record<string, number>, when: string) {
+  expect(Object.keys(now)).toEqual(Object.keys(before));
+  for (const key in before) expect(Math.abs(now[key]! - before[key]!), `${when}: ${key}`).toBeLessThan(0.021);
+}
+
 test('scrolling down, up, or jumping ends in the same picture', async ({ page }) => {
   test.setTimeout(120_000);
   await open(page);
@@ -63,11 +69,11 @@ test('scrolling down, up, or jumping ends in the same picture', async ({ page })
   }
   for (let i = stops.length - 1; i >= 0; i--) {
     await goTo(page, ...stops[i]!);
-    expect(await pose(page), `going up: ${stops[i]}`).toEqual(down[i]);
+    samePose(await pose(page), down[i]!, `going up: ${stops[i]}`);
   }
   await goTo(page, 'pembuka', 0);
   await goTo(page, 'dapur', 0.4);
-  expect(await pose(page), 'jump').toEqual(down[4]);
+  samePose(await pose(page), down[4]!, 'jump');
   // the scenes do what they say
   expect(down[1]!.fill).toBe(0);
   expect(down[2]!.stream).toBe(1);
@@ -80,7 +86,7 @@ test('scrolling down, up, or jumping ends in the same picture', async ({ page })
 test('each scene shows its own text and hides the others', async ({ page }) => {
   test.setTimeout(90_000);
   await open(page);
-  const texts: [string, number, RegExp][] = [['gelap', 0.5, /Bukan sekadar/], ['bawa', 0.5, /Manis yang datang dari buahnya sendiri\.|Penutup yang bersih/], ['dapur', 0.15, /Semuanya dimulai di dapur/], ['kocok', 0.6, /Tekan tombolnya/], ['kulit', 0.95, /Empat bahan\./]];
+  const texts: [string, number, RegExp][] = [['gelap', 0.5, /Bukan sekadar/], ['bawa', 0.5, /Bersama lima rasa lain/], ['dapur', 0.15, /Semuanya dimulai di dapur/], ['kocok', 0.6, /Tekan tombolnya/], ['kulit', 0.95, /Empat susunan rasa\./]];
   for (const [act, p, text] of texts) {
     await goTo(page, act, p);
     await expect(page.getByText(text).first()).toBeVisible();
@@ -88,6 +94,27 @@ test('each scene shows its own text and hides the others', async ({ page }) => {
   await goTo(page, 'kocok', 0.6);
   await expect(page.locator('.hero .lead')).toBeHidden();
   await expect(page.locator('.dew .title')).toBeHidden();
+});
+
+test('three bottles open the page, then only the chosen one goes on', async ({ page }) => {
+  const problems = watchConsole(page);
+  await open(page);
+  for (const [act, p, there] of [['pembuka', 0, 1], ['pembuka', 0.5, 0], ['gelap', 0.5, 0]] as const) {
+    await goTo(page, act, p);
+    expect((await pose(page)).trio, `${act} ${p}`).toBe(there);
+  }
+  expect(problems).toEqual([]);
+});
+
+test('six bottles stand in the kitchen, and only there', async ({ page }) => {
+  const problems = watchConsole(page);
+  await open(page);
+  for (const [act, p, there] of [['bawa', 0.78, 0], ['bawa', 0.98, 1], ['dapur', 0.15, 1], ['dapur', 0.5, 0], ['kocok', 0.6, 0], ['dapur', 0.2, 1]] as const) {
+    await goTo(page, act, p);
+    expect((await pose(page)).others, `${act} ${p}`).toBe(there);
+  }
+  await expect(page.getByText('Enam rasa').filter({ visible: true }).first()).toBeVisible();
+  expect(problems).toEqual([]);
 });
 
 test('the shake button and the temperature slider work', async ({ page }) => {
@@ -171,6 +198,33 @@ test('the packages show their prices, 12 or 6 bottles, and a link to the shop', 
   expect(problems).toEqual([]);
 });
 
+test('the skin opens onto the offer, and the packages follow directly', async ({ page }) => {
+  await open(page);
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(600);
+    await goTo(page, 'kulit', 0.95);
+    const word = page.getByRole('heading', { name: 'hemat 20%' });
+    await expect(word).toBeInViewport({ ratio: 0.99 });
+  }
+  const next = await page.evaluate(() => document.querySelector('[data-act="kulit"].act')!.nextElementSibling!.id);
+  expect(next).toBe('paket');
+  // the headline is only true while every package has this cut
+  for (const pack of shop.packages) expect(pack.discount).toBe('-20%');
+});
+
+test('the menu marks packages and contents where they are, and the floating button makes way', async ({ page }) => {
+  await open(page, '/?debug#paket');
+  await page.waitForTimeout(1500);
+  const current = page.locator('.links a[aria-current]');
+  await expect(current).toHaveText('Paket');
+  await expect(page.locator('.tab')).toBeHidden();
+  await page.locator('.links').getByRole('link', { name: 'Isi' }).click();
+  await page.waitForTimeout(1200);
+  await expect(current).toHaveText('Isi');
+  await expect(page.getByRole('heading', { name: 'Di dalam botol Orange Boost' })).toBeInViewport();
+});
+
 for (const [width, height] of [[390, 844], [844, 390], [768, 1024]] as const) {
   test(`nothing is wider than the screen at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -186,7 +240,7 @@ test('reduced motion shows the scenes as still pictures with all copy', async ({
   const problems = watchConsole(page);
   await open(page);
   await expect(page.locator('html')).not.toHaveClass(/motion|lenis/);
-  for (const text of ['Bukan sekadar', 'Diisi dari buah.', 'Rasa yang pertama', 'Semuanya dimulai di dapur', 'Waktu terbaik', 'Kocok', 'Minum selagi', 'sederhana', 'Tiga langkah', 'Empat bahan, satu botol', 'Besok pagi,']) {
+  for (const text of ['Bukan sekadar', 'Diisi dari buah.', 'Dari merah ke hijau', 'Semuanya dimulai di dapur', 'Waktu terbaik', 'Kocok', 'Minum selagi', 'hemat 20%', 'Tiga langkah', 'Dua belas', 'Besok pagi,']) {
     const element = page.locator('main').getByText(text).filter({ visible: true }).first();
     await element.scrollIntoViewIfNeeded();
     await expect(element).toBeVisible();
@@ -266,10 +320,9 @@ test('choosing a flavour changes the bottle, the words, the pictures and the add
   expect(juice[1]).toBeLessThan(80);
   // both pickers agree, and the choice is announced by a real radio
   await expect(page.locator('input[name="rasa-pesan"][value="summer-red"]')).toBeChecked();
-  expect(await page.locator('.slides figure img').evaluateAll((all) => all.map((i) => i.getAttribute('src')))).toEqual(['semangka', 'apel', 'lemon', 'tutup'].map((n) => `/rasa/summer-red/${n}.v1.webp`));
+  expect(await page.locator('.slides figure img').evaluateAll((all) => all.map((i) => i.getAttribute('src')))).toEqual([1, 2, 3, 4, 5, 6].map((n) => `/galeri/${n}.v1.webp`)); // the same six bottles, whichever flavour
   await expect(page.locator('.pills li')).toHaveText(['Semangka', 'Apel', 'Lemon']);
-  await goTo(page, 'kulit', 0.95);
-  await expect(page.getByText('Tiga bahan.')).toBeVisible();
+  await expect(page.locator('.cards .inside')).toHaveText('Di dalam botol Summer Red');
   await goTo(page, 'pesan', 1);
   await choose(page, 'pesan', 'Green Light');
   await expect(page.locator('.buy-left')).toContainText('Jus apel, nanas, jeruk, horenzo, dan lemon');
@@ -346,7 +399,7 @@ test('every flavour has all of its files', async ({ request }) => {
   for (const f of flavours) {
     const names = [...f.ingredients, 'tutup', 'buah', 'belahan', 'dingin', 'jajar', 'bahan', 'kocok', 'buka', 'minum', 'kulit', 'poster', ...['counter', 'towel', 'near'].flatMap((n) => [`${n}-d`, `${n}-m`]), ...(f.label ? ['label'] : [])];
     for (const name of names) expect((await request.get(`/rasa/${f.id}/${name}.v1.webp`)).status(), `${f.id}/${name}`).toBe(200);
-    expect((await request.get(`/rasa/${f.id}/near.v1.glb`)).status(), f.id).toBe(200);
+    expect((await request.get(`/rasa/${f.id}/near.v2.glb`)).status(), f.id).toBe(200);
   }
 });
 

@@ -66,7 +66,7 @@ let ranges: Range[] = [];
 let light: Range = { start: 0, end: 0 };
 let sale: Range = { start: 0, end: 0 };
 const packs = $('.packs');
-const name = $('.hero .name'), brand = $('.nav .brand'), tab = $('.tab');
+const tab = $('.tab');
 const word = $('[data-word]'), docked = $('.carry .docked'), win = $('[data-window]');
 const cover = $('.cover');
 let slides = $$('[data-slide]'), thumbs = $$('[data-thumbs] img'); // their number follows the flavour
@@ -75,7 +75,7 @@ const simple = $('[data-simple]'), cream = $('.cream'), peel = $('.peel');
 const skin = $('.skin'), halves = $$('.half', skin), track = $('[data-track]');
 const edgeLight = $('.edge-light'), glow = $('.glow');
 const rows = $$('[data-row]'), sketch = $('.sketch'), shaker = $('.shake');
-const box = { name: { x: 0, y: 0, k: 1 }, word: { x: 0, y: 0, w: 1 }, dock: { x: 0, y: 0, k: 1 }, mark: { x: 0, h: 1 }, thumb: 1, track: 0, tab: 0, rows: [] as number[] };
+const box = { word: { x: 0, y: 0, w: 1 }, dock: { x: 0, y: 0, k: 1 }, mark: { x: 0, h: 1 }, thumb: 1, track: 0, tab: 0, rows: [] as number[] };
 
 /** Position without the transforms set below. */
 function bare(el: HTMLElement) {
@@ -107,8 +107,6 @@ function measure() {
   const shop = packs.getBoundingClientRect();
   sale = { start: shop.top + y, end: shop.bottom + y };
 
-  const n = bare(name), b = bare(brand);
-  box.name = { x: b.left - n.left, y: b.top - n.top, k: b.height / n.height };
   const g = bare(word), d = bare(docked);
   box.word = { x: g.left, y: g.top, w: g.width };
   box.dock = { x: d.left - g.left, y: d.top - g.top, k: d.height / g.height };
@@ -137,14 +135,6 @@ const scrollOf = (act: Act, p: number) => lerp(ranges[index(act)]!.start, ranges
 // ---------------------------------------------------------------- one picture of the film
 /** Steps with a rest at each whole number. */
 const rest = (v: number, hold = 0.45) => Math.floor(v) + smooth(clamp01(((v % 1) - hold) / (1 - hold)));
-
-function hero(p: number) {
-  const k = smooth(span(p, 0.04, 0.36));
-  const swap = span(p, 0.33, 0.38);
-  name.style.transform = `translate3d(${box.name.x * k}px, ${box.name.y * k}px, 0) scale(${lerp(1, box.name.k, k)})`;
-  name.style.opacity = String(1 - swap);
-  root.style.setProperty('--brand', swap.toFixed(3));
-}
 
 const edge = [0, 0, 0, 0]; // canvas clip: top, right, bottom, left
 let clip = '';
@@ -265,7 +255,6 @@ function frame(t: number, y: number, real: number) {
     for (const text of texts) if (text.act !== i) showText(text, text.act < i ? 1 : 0);
     root.classList.toggle('past-hero', i > 0);
     // settle the specials of acts we skipped over
-    hero(i > 0 ? 1 : 0);
     if (acts[i] !== 'bawa') { carry(i > 3 ? 1 : 0); }
     if (acts[i] !== 'dapur') drawing(i > 4 ? 1 : 0);
     if (acts[i] !== 'kulit') peeling(i > 7 ? 1 : 0);
@@ -273,8 +262,7 @@ function frame(t: number, y: number, real: number) {
   for (const text of texts) if (text.act === i) showText(text, p);
 
   let cut = 'none';
-  if (i === 0) hero(p);
-  else if (acts[i] === 'bawa') cut = carry(p);
+  if (acts[i] === 'bawa') cut = carry(p);
   else if (acts[i] === 'dapur') drawing(p);
   else if (acts[i] === 'kulit') peeling(p);
   if (cut !== clip) canvas.style.clipPath = clip = cut;
@@ -296,7 +284,8 @@ function frame(t: number, y: number, real: number) {
   rows.forEach((row, k) => row.classList.toggle('on', Math.abs(box.rows[k]! - middle) < row.offsetHeight * 0.55));
   const selling = real >= sale.start - 30 && real < sale.end - 30;
   root.classList.toggle('selling', selling);
-  const place = selling ? 'paket' : acts[i]!;
+  // the cards after the packages are still the last picture of 'kulit'
+  const place = acts[i] === 'kulit' && real >= sale.end - size.h * 0.4 ? 'isi' : acts[i]!;
   if (place !== here) {
     here = place;
     for (const link of $$('.links a')) {
@@ -509,7 +498,6 @@ function fallBack() {
   loader.remove();
   $('#notice').hidden = false;
   for (const el of $$('body [style]')) if (!el.style.getPropertyValue('--len') && !el.closest('.flavours')) el.removeAttribute('style');
-  root.style.removeProperty('--brand');
   picker(undefined, () => {});
 }
 

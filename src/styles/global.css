@@ -81,9 +81,7 @@ html.motion [data-fx='lines']:not(:has(.line)) { mask-image: linear-gradient(174
 .hero .poster { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
 html.is-live .hero .poster { visibility: hidden; }
 html.is-live.motion #stage { visibility: visible; }
-.hero .eyebrow { position: absolute; left: calc(var(--margin) + 22.6vw); top: 24px; }
-.hero .name { position: absolute; left: calc(var(--margin) - 0.05em); top: 66px; transform-origin: 0 0; white-space: nowrap; will-change: transform; }
-.hero .lead { position: absolute; left: 64.5%; top: 43%; width: min(31%, 30rem); font-size: var(--t-isi); font-weight: 600; text-shadow: 0 1px 16px rgb(26 19 15 / 0.45); line-height: 1.32; letter-spacing: -0.01em; }
+.hero .lead { position: absolute; left: 28%; top: 80%; width: 44%; text-align: center; font-size: var(--t-isi); font-weight: 600; text-shadow: 0 1px 16px rgb(26 19 15 / 0.45); line-height: 1.32; letter-spacing: -0.01em; }
 .glass {
   position: absolute; left: var(--margin); bottom: var(--margin); display: flex; flex-direction: column; justify-content: space-between; width: 18.4vw; min-width: 232px; height: 32svh; min-height: 232px; padding: 18px;
   background: linear-gradient(160deg, rgb(253 235 210 / 0.24), rgb(253 235 210 / 0.1)); backdrop-filter: blur(14px); font-size: var(--t-kecil); font-weight: 600; line-height: 1.16;
@@ -168,7 +166,8 @@ html:not(.motion) .carry .docked { font-size: var(--t-judul); }
 .step .cap { padding-top: 22px; border-top: 1px dashed rgb(253 235 210 / 0.45); text-align: right; }
 .side-note { position: absolute; right: calc(var(--margin) + 18px); bottom: var(--margin); display: flex; align-items: baseline; gap: 22px; font-size: var(--t-mini); text-shadow: 0 1px 12px rgb(26 19 15 / 0.7); }
 .side-note b { font-size: var(--t-isi); font-weight: 600; letter-spacing: -0.02em; }
-.scale { position: absolute; right: calc(var(--margin) + 56px); top: 26svh; display: grid; justify-items: center; gap: 10px; height: 46svh; grid-template-rows: auto 1fr auto; font-size: var(--t-mini); font-weight: 600; text-transform: uppercase; }
+/* on the left of the picture, clear of the row of bottles */
+.scale { position: absolute; left: calc(31.6vw + 28px); top: 13svh; display: grid; justify-items: center; gap: 10px; height: 38svh; grid-template-rows: auto 1fr auto; font-size: var(--t-mini); font-weight: 600; text-transform: uppercase; }
 .scale i { width: 4px; background: linear-gradient(var(--jus), #ffe6b8 34%, #52c7e6 64%, #1534a8); }
 .draft { display: none; }
 .motion .draft { position: absolute; inset: 0; display: grid; place-items: center; z-index: -1; visibility: hidden; }
@@ -205,7 +204,7 @@ html:not(.motion) .slider { display: none; }
 .peel > .eyebrow { position: absolute; left: 0; right: 0; top: 12svh; }
 .peel .word { position: relative; text-align: left; }
 .peel .word .cap { font-size: var(--t-kecil); }
-.peel .word .huge { font-size: clamp(4.4rem, 20.2vw, 22rem); padding: 0.02em 0.06em 0.16em 0; margin-left: -0.04em; }
+.peel .word .huge { font-size: clamp(3.4rem, 19vw, 20.7rem); padding: 0.02em 0.06em 0.16em 0; margin-left: -0.04em; }
 .motion .peel .word .huge {
   mask-image: linear-gradient(270deg, #000 calc(var(--k, 0) * 160% - 60%), transparent calc(var(--k, 0) * 160%));
   text-shadow: 0 0 calc(var(--glow, 0) * 0.3em) rgb(255 224 180 / calc(var(--glow, 0) * 0.8));
@@ -221,6 +220,7 @@ html:not(.motion) :is(.skin, .cream) { display: none; }
 /* cards */
 .cards { position: relative; display: grid; grid-template-columns: 0.72fr 1fr 1fr; gap: 14px; padding: 0 calc(var(--margin) + 12px) calc(var(--margin) * 1.6) var(--margin); background: var(--krem); color: var(--gelap); }
 .cards article { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 70svh; padding: 26px; background: #f7dfc0; overflow: hidden; }
+.cards .inside { grid-column: 1 / -1; margin-bottom: 14px; }
 .cards .cap { font-size: clamp(1.4rem, 2.05vw, 2.1rem); }
 .cards p { font-size: var(--t-kecil); line-height: 1.35; max-width: 22rem; }
 .cards .green { justify-content: start; gap: 22px; background: var(--daun); color: var(--krem); }
@@ -296,8 +296,8 @@ html:not(.motion) .strip { overflow-x: auto; }
 
 .motion [data-reveal] { opacity: 0; translate: 0 34px; transition: opacity 900ms var(--e-tuang), translate 900ms var(--e-tuang); }
 .motion [data-reveal].seen { opacity: 1; translate: none; }
-.cards article:nth-child(2) { transition-delay: 90ms; }
-.cards article:nth-child(3) { transition-delay: 180ms; }
+.cards article:nth-of-type(2) { transition-delay: 90ms; }
+.cards article:nth-of-type(3) { transition-delay: 180ms; }
 
 /* ---- loading: the bottle is drawn, filled, then becomes the real one */
 .loader { display: none; }
@@ -313,7 +313,7 @@ html:not(.motion) .strip { overflow-x: auto; }
 .motion .loader.done { background-color: transparent; }
 .is-live.motion #stage { animation: focus 1500ms var(--e-tuang) backwards; }
 @keyframes focus { from { filter: blur(22px); } to { filter: blur(0); } }
-.motion:not(.is-live) .hero [data-t], .motion:not(.is-live) .hero .name { opacity: 0 !important; }
+.motion:not(.is-live) .hero [data-t] { opacity: 0 !important; }
 .is-live.motion .hero { animation: arrive 900ms 500ms backwards; }
 @keyframes arrive { from { opacity: 0; } }
 /* cut between scenes when a link is used */
@@ -321,8 +321,6 @@ html:not(.motion) .strip { overflow-x: auto; }
 html.cut :is(main, #stage, .behind) { opacity: 0; }
 
 @media (max-width: 767px) {
-  .hero .eyebrow { left: var(--margin); top: 74px; }
-  .hero .name { top: 98px; font-size: clamp(3.6rem, 18.6vw, 7rem); }
   .hero .lead { left: auto; right: var(--margin); top: auto; bottom: 66px; width: 47%; font-size: 1rem; text-shadow: 0 1px 14px rgb(26 19 15 / 0.7); }
   .frame > .hint, .dew > .hint { left: var(--margin); justify-content: start; gap: 6px; font-size: 0.65rem; }
   .sketch { display: none; }
@@ -346,7 +344,8 @@ html.cut :is(main, #stage, .behind) { opacity: 0; }
   .step h2 + p { margin-top: 8px; }
   .step .cap { padding-top: 14px; font-size: 1.5rem; text-align: left; }
   .side-note { right: auto; left: var(--margin); bottom: auto; top: 80px; gap: 12px; }
-  .scale { right: var(--margin); top: 17svh; height: 34svh; }
+  .scale { left: var(--margin); right: auto; top: 116px; height: auto; width: min(62vw, 250px); grid-template: auto / auto 1fr auto; align-items: center; }
+  .scale i { width: 100%; height: 4px; background: linear-gradient(90deg, var(--jus), #ffe6b8 34%, #52c7e6 64%, #1534a8); }
   .sketches { opacity: 0.45; }
   .wordmark { font-size: 26vw; }
   .shake .eyebrow { margin-top: 8px; }
@@ -354,6 +353,7 @@ html.cut :is(main, #stage, .behind) { opacity: 0; }
   .dew > div { width: 100%; margin: 0; }
   .motion .dew > div::before { content: ''; position: absolute; inset: 46% 0 0; z-index: -1; background: linear-gradient(transparent, rgb(14 11 9 / 0.94) 24%); }
   .slider { width: 100%; max-width: 300px; margin-top: 18px; }
+  .peel .word .huge { font-size: 18vw; }
   .peel > .body { top: 62svh; }
   .cards { grid-template-columns: 1fr; padding-right: var(--margin); }
   .cards article { min-height: 52svh; gap: 22px; }
@@ -366,6 +366,7 @@ html.cut :is(main, #stage, .behind) { opacity: 0; }
   .heads span:nth-child(2) { display: none; }
   .strip figure { height: 62svh; }
   .strip .wide { width: 88vw; }
+  .strip .wide img { object-position: 71% center; } /* the bottles stand on the right of the wide pictures */
   .strip .tall { width: 62vw; }
   .buy-head { margin-top: 8px; }
   .buy .name { font-size: 17vw; }
@@ -386,7 +387,6 @@ html.cut :is(main, #stage, .behind) { opacity: 0; }
 /* low, wide screens such as a phone on its side */
 @media (max-height: 520px) and (min-width: 768px), (max-height: 480px) {
   .glass { min-height: 0; height: auto; gap: 12px; }
-  .hero .name { top: 48px; font-size: 22svh; }
   .step .cap { font-size: 1.25rem; }
   .panel { padding-top: 64px; }
   .badge { display: none; }
@@ -394,8 +394,8 @@ html.cut :is(main, #stage, .behind) { opacity: 0; }
   .title { font-size: 1.7rem; }
   :is(.shake .body, .shake .eyebrow, .chips, .peel > .eyebrow) { display: none; }
   .shake .title { margin-top: 0; }
-  .peel .word .huge { font-size: 15vw; }
-  .peel > .body { top: 76svh; }
+  .peel .word .huge { font-size: 14vw; }
+  .peel > .body { top: 71svh; }
   .buy .name { font-size: 15svh; margin-top: 4px; }
   .buy-head { margin-top: 0; }
 }

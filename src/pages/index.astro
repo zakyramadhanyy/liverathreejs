@@ -8,15 +8,17 @@ import Split from '../components/Split.astro';
 import ScrollHint from '../components/ScrollHint.astro';
 import OrderButton from '../components/OrderButton.astro';
 import { outline } from '../content/outline';
-import { first, galleryOf, picture, pillsOf, wordsOf, type Word } from '../content/flavours';
+import { gallery } from '../content/gallery';
+import { first, picture, pillsOf, wordsOf } from '../content/flavours';
 import { film, product, site, ui } from '../content/product';
+import { lowest, saving } from '../content/packages';
 import Packages from '../components/Packages.astro';
 import Flavours from '../components/Flavours.astro';
 const { hero, dark, fruit, carry, kitchen, shake, dew, peel, cards, steps, posters, order, end } = film;
 const word = site.brand.toUpperCase();
 // data-f marks text that changes with the flavour; the page is served with the first one
 const w = wordsOf(first);
-const slides = galleryOf(first);
+const slides = gallery;
 // Every act is a tall section. Its frame stays on screen while the scroll drives the act.
 // data-t="in, in end, out, out end" inside the act, 0 to 1; data-fx picks how the element enters.
 ---
@@ -56,8 +58,7 @@ const slides = galleryOf(first);
         <span id="awal" class="anchor"></span>
         <div class="frame hero">
           <img class="poster" src={picture(first, 'poster')} alt="" width="1600" height="1000" fetchpriority="high" />
-          <p class="eyebrow" data-t="-1,-1,.12,.26">{hero.eyebrow}</p>
-          <h1 class="name">{hero.title}</h1>
+          <h1 class="sr">{hero.title}</h1>
           <p class="lead" data-t="-1,-1,.14,.34" data-fx="lines" data-f="lead">{w.lead}</p>
           <div class="glass" data-t="-1,-1,.1,.28">
             <p>{hero.card.map((l) => <>{l}<br /></>)}</p>
@@ -185,21 +186,24 @@ const slides = galleryOf(first);
       </section>
 
       <section class="act flow" data-act="kulit" style="--len: 5.4; --len-m: 4.6">
-        <span id="isi" class="anchor" style="top: 69%"></span>
         <div class="frame peel">
           <div class="cream" aria-hidden="true"></div>
           <p class="eyebrow" data-t=".5,.58,2,2">{peel.top}</p>
           <div class="word">
             <p class="cap" data-t=".5,.6,2,2">{peel.eyebrow}</p>
-            <h2 class="huge" data-simple>{peel.word}</h2>
+            <h2 class="huge" data-simple>{peel.word(saving)}</h2>
           </div>
-          <p class="body" data-t=".54,.66,2,2" data-fx="lines"><span class="line" data-f="peel">{w.peel}</span>{peel.body.map((l) => <span class="line">{l}</span>)}</p>
+          <p class="body" data-t=".54,.66,2,2" data-fx="lines">{peel.body(lowest).map((l) => <span class="line">{l}</span>)}</p>
           <div class="skin" aria-hidden="true"><div class="half upper"><i></i></div><div class="half lower"><i></i></div></div>
           <ScrollHint />
         </div>
       </section>
 
+      <Packages />
+
       <section class="cards">
+        <span id="isi" class="anchor" style="top: -96px"></span>
+        <h2 class="cap inside" data-reveal>{cards.inside} <span data-f="name">{w.name}</span></h2>
         <article class="green" data-reveal>
           <h3 class="cap">{cards.count.title.map((l) => <span class="line">{l}</span>)}</h3>
           <p data-f="only">{w.only}</p>
@@ -238,11 +242,11 @@ const slides = galleryOf(first);
           <div class="track" data-track>
             {posters.map((p) => (
               <figure class:list={[p.wide ? 'wide' : 'tall']}>
-                <img src={picture(first, p.src)} data-still={p.src} alt={p.alt} width={p.wide ? 1440 : 720} height="960" loading="lazy" decoding="async" />
-                {(p.title || p.word) && (
+                <img src={`/galeri/${p.src}.v1.webp`} alt={p.alt} width={p.wide ? 1440 : 720} height="960" loading="lazy" decoding="async" />
+                {p.title && (
                   <figcaption>
-                    <strong>{p.title ? p.title.map((l) => <span class="line">{l}</span>) : <span class="line" data-f={p.word}>{w[p.word as Word]}</span>}</strong>
-                    {p.foot ? <small>{p.foot}</small> : <small data-f={p.src === 'buah' ? 'fruit' : 'list'}>{p.src === 'buah' ? w.fruit : w.list}</small>}
+                    <strong>{p.title.map((l) => <span class="line">{l}</span>)}</strong>
+                    <small>{p.foot}</small>
                   </figcaption>
                 )}
               </figure>
@@ -280,8 +284,6 @@ const slides = galleryOf(first);
           {order.spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
       </section>
-
-      <Packages />
 
       <footer class="act flow end" data-act="penutup">
         <div class="end-copy">

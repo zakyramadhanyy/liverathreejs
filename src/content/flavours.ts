@@ -24,17 +24,6 @@ export const flavours = data as unknown as Flavour[];
 export const first = flavours[0]!;
 export const flavourOf = (id: string | null | undefined) => flavours.find((f) => f.id === id);
 
-/** One line per fruit in the gallery. Null where there is nothing true and useful to say. */
-const about: Record<Ingredient, { line: string | null; alt: string }> = {
-  jeruk: { line: 'Rasa yang pertama Anda kenali.', alt: 'dengan belahan jeruk' },
-  apel: { line: 'Manis yang datang dari buahnya sendiri.', alt: 'dengan dua apel merah' },
-  wortel: { line: null, alt: 'dengan wortel' },
-  lemon: { line: 'Penutup yang bersih.', alt: 'rebah di antara belahan lemon' },
-  semangka: { line: 'Merahnya datang dari sini.', alt: 'dengan potongan semangka' },
-  nanas: { line: null, alt: 'dengan nanas' },
-  horenzo: { line: 'Hijaunya datang dari sini.', alt: 'rebah di antara daun horenzo' },
-};
-
 const numbers = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'];
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -52,7 +41,6 @@ export function wordsOf(f: Flavour) {
     dark: `Isinya ${count}, dan Anda bisa menyebutkan semuanya.`,
     list: capital(plain),
     count: capital(count),
-    peel: `${capital(count)}.`,
     number: String(f.ingredients.length),
     only: `${capital(list)}. Tidak lebih.`,
     fruit: capital(f.lead),
@@ -62,11 +50,6 @@ export function wordsOf(f: Flavour) {
   };
 }
 export type Word = keyof ReturnType<typeof wordsOf>;
-
-export const galleryOf = (f: Flavour) => [
-  ...f.ingredients.map((name) => ({ src: picture(f, name), alt: `Start Bottle ${f.name} ${about[name].alt}`, name: capital(name) as string | null, line: about[name].line })),
-  { src: picture(f, 'tutup'), alt: 'Tutup putih Start Bottle dari dekat', name: null, line: null },
-];
 
 export const pillsOf = (f: Flavour) => f.ingredients.map(capital);
 

@@ -9,14 +9,14 @@ Dibuat 16 Desember 2026 atas permintaan pemilik: halaman harus serupa dengan htt
 | Act | Di Oryzo | Di Livera |
 |---|---|---|
 | Layar muat | Garis bantu membentuk tatakan, terisi sesuai kemajuan | Garis bantu membentuk botol, terisi sesuai kemajuan |
-| `pembuka` | Meja dari atas, judul raksasa, kartu kaca | Meja dapur dari atas: kain hijau, buah, pisau |
+| `pembuka` | Meja dari atas, judul raksasa, kartu kaca | Meja dapur dari atas: kain hijau, buah, pisau. Awalnya tiga botol (Orange Boost, Summer Red, Green Light); saat digulir hanya botol pilihan di panel kiri yang ikut |
 | `gelap` | Ruangan meredup, tatakan berputar | Ruangan meredup, botol berputar |
 | `bahan` | Tangan, judul muncul per huruf, tepi layar menyala | Botol kosong, empat buah masuk ke aliran jus, tepi layar menyala |
 | `bawa` | Kata raksasa di belakang produk, bingkai, galeri, sampul majalah yang membuka ke meja | Sama, dengan foto produk Livera dan sampul "PAGI" yang membuka ke dapur |
-| `dapur` | Panel buram kiri, tiga keunggulan, pandangan panas, gambar garis, nama merek | Panel buram kiri, dapur, pandangan dingin, gambar garis botol menjadi huruf I di LIVERA |
+| `dapur` | Panel buram kiri, tiga keunggulan, pandangan panas, gambar garis, nama merek | Panel buram kiri, dapur dengan enam rasa berjajar (`onTable` di `src/content/packages.ts`; botol utama 3D, lima lainnya gambar dari `public/paket`), pandangan dingin, gambar garis botol menjadi huruf I di LIVERA |
 | `kocok` | Kamera turun, tombol pesan rahasia | Kamera turun, botol berdiri, tombol "Kocok botolnya" |
 | `embun` | Makro hitam putih, kartu penggeser | Makro embun, ruangan hitam putih, penggeser suhu |
-| `kulit` | Kulit kayu terbelah, kata raksasa, berubah krem | Kulit jeruk terbelah, "sederhana", berubah krem, tiga kartu |
+| `kulit` | Kulit kayu terbelah, kata raksasa, berubah krem | Kulit jeruk terbelah, "hemat 20%", berubah krem, paket detox, tiga kartu |
 | `cara` | Ulasan pelanggan | Tiga langkah menikmati. Ulasan menunggu ulasan asli |
 | `poster` | Poster bergeser mendatar | Lima poster dari model botol |
 | `pesan` | Pilihan model dan tabel | Botol 250 ml, tombol Pesan, tabel isi |
@@ -42,7 +42,7 @@ python pack.py  <bake> <kosong>            # ke public/kitchen
 python pack.py  <bake>/<rasa> <foto>/<rasa> <rasa>   # ke public/rasa/<rasa>
 cd ../..
 npx gltf-transform optimize <bake>/set.glb public/models/kitchen.v2.glb --compress meshopt --join false --flatten false --simplify false --palette false --instance false
-npx gltf-transform optimize <bake>/<rasa>/near.glb public/rasa/<rasa>/near.v1.glb --compress meshopt --join false --flatten false --simplify false --palette false --instance false
+npx gltf-transform optimize <bake>/<rasa>/near.glb public/rasa/<rasa>/near.v2.glb --compress meshopt --join false --flatten false --simplify false --palette false --instance false
 npm run labels                             # label tiap rasa dari label.svg
 npm run build && npm run preview           # lalu, di terminal lain:
 npm run poster                             # gambar pembuka tiap rasa, gambar saat dibagikan, ikon

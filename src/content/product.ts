@@ -17,7 +17,6 @@ export const site = { url: 'https://livera.id/', brand: 'Livera' };
 
 export const film = {
   hero: {
-    eyebrow: 'Dari buah. Untuk pagi Anda.',
     title: product.name,
     card: ['Dibuat', 'oleh Livera,', 'diisi dalam botol', '250 ml.'],
   },
@@ -35,7 +34,7 @@ export const film = {
   },
   kitchen: {
     steps: [
-      { name: 'Semuanya dimulai di dapur', body: 'Meja, pisau, dan buah. Botolnya berdiri di antara bahan yang mengisinya.', big: ['Satu botol', 'di meja Anda'], side: 'Isi bersih', value: product.volume },
+      { name: 'Semuanya dimulai di dapur', body: 'Meja, buah, dan enam rasa yang siap Anda pilih.', big: ['Enam rasa', 'di meja Anda'], side: 'Isi per botol', value: product.volume },
       { name: 'Waktu terbaik', body: 'Kocok sebentar. Buka. Minum selagi dingin.', big: ['Diminum', 'selagi dingin'], side: 'Ilustrasi suhu', value: 'bukan pengukuran' },
       { name: 'Bentuk yang sederhana', body: 'Badan lurus, bahu miring, dan tutup putar. Labelnya bening, jadi isinya selalu terlihat.', big: ['Tidak ada', 'yang disembunyikan'], side: 'Gambar garis dari model botol', value: product.name },
     ],
@@ -55,12 +54,14 @@ export const film = {
     slider: 'Ilustrasi suhu',
   },
   peel: {
-    top: 'Isinya',
-    eyebrow: 'Tetap',
-    word: 'sederhana',
-    body: ['Tanpa tambahan gula.', 'Anda bisa menyebutkan semuanya.'],
+    top: 'Paket detox',
+    eyebrow: 'Sekarang',
+    /** The numbers come from packages.json. */
+    word: (saving: string | null) => (saving ? `hemat ${saving}` : 'siap minum'),
+    body: (lowest: string) => ['Empat susunan rasa.', '12 atau 6 botol.', `Mulai ${lowest} di Shopee.`],
   },
   cards: {
+    inside: 'Di dalam botol',
     count: { title: ['Jumlah', 'bahan'] },
     list: { title: ['Yang ada', 'di dalamnya'], body: 'Semuanya tertulis di label depan.' },
     sugar: { title: ['Gula yang', 'ditambahkan'], body: 'Manisnya datang dari buahnya sendiri.', value: 'Tidak ada' },
@@ -75,13 +76,13 @@ export const film = {
       { title: 'Minum selagi dingin.', body: 'Langsung dari botolnya.', src: 'minum', alt: 'Botol di antara es batu' },
     ],
   },
-  /** `word` names a text from flavours.ts. */
+  /** Pictures in public/galeri, made by scripts/gallery.py: 12 bottles of a Detox Basic package, or the 6 of Half Day. */
   posters: [
-    { src: 'buah', wide: true, title: ['Dimulai', 'dari buah'], word: null, foot: null, alt: 'Botol di meja kayu dengan potongan buah' },
-    { src: 'belahan', wide: false, title: null, word: null, foot: null, alt: 'Potongan buah dari dekat' },
-    { src: 'dingin', wide: true, title: ['Selagi dingin'], word: null, foot: 'Kocok. Buka. Minum.', alt: 'Botol di antara es batu, cahaya biru' },
-    { src: 'jajar', wide: false, title: null, word: null, foot: null, alt: 'Deretan botol dilihat dari atas' },
-    { src: 'bahan', wide: true, title: null, word: 'row', foot: null, alt: 'Semua bahan dan botolnya berjajar' },
+    { src: 'poster-1', wide: true, title: ['Dimulai', 'dari buah'], foot: 'Detox Basic, 12 botol', alt: 'Dua belas botol Paket Detox Basic Level 1 dalam dua baris, latar terakota' },
+    { src: 'poster-2', wide: false, title: null, foot: null, alt: 'Enam botol Paket Detox Half Day dari dekat, dalam dua baris' },
+    { src: 'poster-3', wide: true, title: ['Selagi dingin'], foot: 'Kocok. Buka. Minum.', alt: 'Enam botol berjajar, latar biru tua' },
+    { src: 'poster-4', wide: false, title: null, foot: null, alt: 'Dua belas botol Paket Detox Basic Level 2 berbaris menjauh dalam empat baris' },
+    { src: 'poster-5', wide: true, title: ['Dua belas', 'botol'], foot: 'Paket Detox GERD Wanita', alt: 'Dua belas botol Paket Detox GERD Wanita dalam tiga baris, latar kuning' },
   ],
   order: {
     eyebrow: 'Pesan',
@@ -93,8 +94,7 @@ export const film = {
     ],
   },
   packs: {
-    eyebrow: 'Paket detox',
-    title: 'Pilih paketnya',
+    title: ['Pilih', 'paketnya'],
     body: 'Empat susunan rasa, dua pilihan jumlah.',
     choose: 'Jumlah botol',
     prefix: 'Paket Detox',
@@ -112,9 +112,9 @@ export const ui = {
   nav: [
     { label: 'Buah', href: '#buah', act: ['gelap', 'bahan', 'bawa'] },
     { label: 'Dapur', href: '#dapur', act: ['dapur', 'kocok', 'embun'] },
-    { label: 'Isi', href: '#isi', act: ['kulit', 'cara', 'poster'] },
-    { label: 'Pesan', href: '#pesan', act: ['pesan'] },
-    { label: 'Paket', href: '#paket', act: ['paket', 'penutup'] },
+    { label: 'Paket', href: '#paket', act: ['kulit'] },
+    { label: 'Isi', href: '#isi', act: ['isi', 'cara', 'poster'] },
+    { label: 'Pesan', href: '#pesan', act: ['pesan', 'penutup'] },
   ],
   menu: 'Menu',
   scrollHint: 'Gulir untuk melanjutkan',

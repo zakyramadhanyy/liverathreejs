@@ -5,6 +5,8 @@ import { loadBottle } from './Bottle';
 import { createKitchen } from './Kitchen';
 import { createLighting } from './lighting';
 import { createFruits } from './Fruits';
+import { createLineup } from './Lineup';
+import { createTrio } from './Trio';
 import { createRain } from './Rain';
 import { createTimeline, evaluate, lerp, smooth, span, type Pose } from './timeline';
 
@@ -45,6 +47,9 @@ export async function createStage(canvas: HTMLCanvasElement, flavour: Flavour, o
     loadBottle(renderer, lighting.reflections, first).then((b) => (step(), b)),
     createKitchen(renderer, Math.min(innerWidth, innerHeight) < 768, flavour, step),
   ]);
+  const trio = await createTrio(renderer, lighting.reflections, kitchen, flavour, step);
+  const lineup = await createLineup(Math.min(8, renderer.capabilities.getMaxAnisotropy()), kitchen.stand);
+  lineup.wear(flavour);
   let dirty = true;
   const rain = createRain(innerWidth < 768 ? 46 : 84, flavour.slice);
   // fruits and slices ride on the camera, so they frame the same on every screen
@@ -66,6 +71,8 @@ export async function createStage(canvas: HTMLCanvasElement, flavour: Flavour, o
       for (const fruit of fruits) fruit.visible = false;
       fruits = fruitsOf(coming);
       rain.change(coming.slice);
+      lineup.wear(coming);
+      trio.wear(coming);
     }
     if (k >= 1) coming = null;
     dirty = true;
@@ -78,7 +85,7 @@ export async function createStage(canvas: HTMLCanvasElement, flavour: Flavour, o
   }
   lighting.begin(flavour.rim);
   lighting.change(1);
-  scene.add(camera, kitchen.object, bottle.object);
+  scene.add(camera, kitchen.object, lineup.object, bottle.object, trio.object);
 
   const timelines = { desktop: createTimeline(false), mobile: createTimeline(true) };
   const pose = {} as Pose;
@@ -132,7 +139,9 @@ export async function createStage(canvas: HTMLCanvasElement, flavour: Flavour, o
   function draw(follow: typeof eased) {
     evaluate(timelines[isMobile() ? 'mobile' : 'desktop'], time, pose);
     pose.dew *= follow.cold;
-    const distance = pose.dist;
+    // six bottles need width: on upright tablets the camera steps back for them
+    const narrow = !isMobile() && camera.aspect < 1.3;
+    const distance = pose.dist * (narrow ? lerp(1, Math.min(1.62, 1.3 / camera.aspect), pose.others) : 1);
     const held = 1 - span(time, 0.4, 0.9); // the cursor moves the view only on the opening
     const elevation = pose.elevation - follow.y * MAX_FOLLOW * 0.6 * held;
     const azimuth = pose.azimuth + follow.x * MAX_FOLLOW * held * 0.5;
@@ -153,7 +162,9 @@ export async function createStage(canvas: HTMLCanvasElement, flavour: Flavour, o
     }
     bottle.apply(pose, follow.turn + follow.x * MAX_FOLLOW * held, roll, hop);
     pose.lift += hop;
+    trio.set(pose, distance * HALF * camera.aspect, camera.aspect, isMobile() || narrow);
     kitchen.set(pose);
+    lineup.set(pose, camera, isMobile() || narrow);
     placeFruits();
     rain.set(pose.rain, clock, 2 * 0.5 * HALF * camera.aspect, 2 * 0.5 * HALF, pose.shiftY + rise);
     lighting.set(pose);
@@ -286,6 +297,8 @@ export async function createStage(canvas: HTMLCanvasElement, flavour: Flavour, o
     dispose() {
       bottle.dispose();
       kitchen.dispose();
+      lineup.dispose();
+      trio.dispose();
       rain.dispose();
       lighting.dispose();
       renderer.dispose();

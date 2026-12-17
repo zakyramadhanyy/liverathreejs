@@ -6,6 +6,11 @@ import { flavours } from './flavours';
 export const { shop, checked, sizes, packages } = data;
 const { shelf, bottles } = data;
 
+/** "20%" while every package has the same cut, otherwise null: the headline must be true for all four. */
+export const saving = packages.every((p) => p.discount && p.discount === packages[0]!.discount) ? packages[0]!.discount.replace('-', '') : null;
+const rupiah = (price: string) => Number(price.replace(/\D/g, ''));
+export const lowest = packages.reduce((a, b) => (rupiah(b.price) < rupiah(a.price) ? b : a)).price;
+
 const numbers = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan'];
 /** Null when the name could not be read on the owner's picture. */
 const nameOf = (id: string) => [...flavours, ...bottles].find((b) => b.id === id)?.name ?? null;
@@ -22,6 +27,10 @@ export function flavoursIn(pack: (typeof packages)[number]) {
 const unit = 100 / shelf.width, tilt = (shelf.tilt * Math.PI) / 180;
 const [cutWidth, cutHeight] = shelf.cut as [number, number];
 export const size = { width: cutWidth * unit, height: cutHeight * unit };
+/** The cut-out of one bottle, in metres. */
+export const cut = { width: cutWidth, height: cutHeight, centre: shelf.cutCentre };
+/** The six bottles on the kitchen table, in the order they arrive. The visitor's own flavour is the 3D one. */
+export const onTable = ['orange-boost', 'summer-red', 'green-light', 'pinacolada', 'super-green', 'golden-elixir'];
 export const ratio = shelf.width / shelf.height;
 
 /** Every bottle with its place among 12 and among 6. The smaller package keeps every second one. */

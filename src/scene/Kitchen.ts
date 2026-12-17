@@ -91,7 +91,7 @@ export async function createKitchen(renderer: THREE.WebGLRenderer, small: boolea
     let table = tables.get(f.id);
     if (!table) {
       const map = (name: string) => texture(picture(f, `${name}-${size}`));
-      table = Promise.all([map('counter'), map('towel'), map('near'), model(`/rasa/${f.id}/near.v1.glb`)]).then(([counter, towel, skin, scene]) => {
+      table = Promise.all([map('counter'), map('towel'), map('near'), model(`/rasa/${f.id}/near.v2.glb`)]).then(([counter, towel, skin, scene]) => {
         const near = scene.getObjectByName('near') as Table['near'];
         near.material = paint(skin);
         return { id: f.id, counter, towel, near };
@@ -147,10 +147,20 @@ export async function createKitchen(renderer: THREE.WebGLRenderer, small: boolea
   };
   const lying = shadowOf(lie);
   const standing = shadowOf(stand);
+  /** More lying bottles with a shadow of their own, such as the two beside the chosen one on the first screen. */
+  const extras: (ReturnType<typeof shadowOf> & { level: { value: number } })[] = [];
 
   return {
     object: group,
     uniforms,
+    /** shadow of a standing bottle */
+    stand,
+    /** The caller places the mesh and sets `level` from 0 to 1. */
+    addLying() {
+      const shadow = Object.assign(shadowOf(lie), { level: { value: 1 } });
+      extras.push(shadow);
+      return shadow;
+    },
     /** Loads a flavour's table and sends it to the GPU, a strip per frame. */
     async prepare(f: Flavour) {
       asked = f.id;
@@ -208,6 +218,10 @@ export async function createKitchen(renderer: THREE.WebGLRenderer, small: boolea
       standing.opacity.value = strength * Math.max(0, 1 - flat * 2) * Math.max(0, 1 - (pose.lift - 0.08) / 0.05);
       lying.mesh.visible = lying.opacity.value > 0.01;
       standing.mesh.visible = standing.opacity.value > 0.01;
+      for (const e of extras) {
+        e.opacity.value = lying.opacity.value * e.level.value;
+        e.mesh.visible = e.opacity.value > 0.01;
+      }
     },
     dispose() {
       group.traverse((o) => {

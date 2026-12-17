@@ -1,5 +1,6 @@
 ---
-// The detox packages: one switch for the number of bottles, four packages to buy.
+// The detox packages, on the same cream as the opened skin above and in the same panels as the cards
+// below: one switch for the number of bottles, four packages to buy.
 // The switch is two radios and CSS, so it also works before and without JavaScript.
 import { film } from '../content/product';
 import { checked, flavoursIn, packages, placesIn, ratio, shop, size, sizes } from '../content/packages';
@@ -8,9 +9,7 @@ const n = (v: number) => v.toFixed(2);
 ---
 <section class="packs" id="paket">
   <header>
-    <p class="eyebrow" data-reveal>{packs.eyebrow}</p>
-    <h2 class="big" data-reveal>{packs.title}</h2>
-    <p class="body" data-reveal>{packs.body}</p>
+    <h2 class="cap" data-reveal>{packs.title.map((l) => <span class="line">{l}</span>)}</h2>
     <fieldset data-reveal>
       <legend class="sr">{packs.choose}</legend>
       {sizes.map((s, i) => (
@@ -30,7 +29,7 @@ const n = (v: number) => v.toFixed(2);
           </div>
         </div>
         <div class="about">
-          <h3>{packs.prefix} {pack.name}</h3>
+          <h3 class="cap">{packs.prefix} {pack.name}</h3>
           <p class="count">{sizes.map((s) => <span class={`of-${s.id}`}>{s.name}, {s.bottles} botol 250 ml</span>)}</p>
           <p class="inside"><b>{packs.flavours}</b> {flavoursIn(pack)}.</p>
           <p class="proof"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L10 15.2l-5.3 2.9 1.1-6L1.4 7.9l6-.8z" /></svg><span class="sr">{packs.rating}</span>{pack.rating}<i></i>{pack.sold}</p>
@@ -46,19 +45,19 @@ const n = (v: number) => v.toFixed(2);
 </section>
 
 <style>
-  .packs { position: relative; z-index: 1; padding: 14svh calc(var(--margin) + 12px) 12svh var(--margin); background: var(--krem); color: var(--gelap); }
-  header { display: grid; justify-items: center; gap: 18px; text-align: center; }
-  header .body { max-width: 34rem; font-size: var(--t-kecil); }
-  fieldset { display: flex; gap: 4px; margin-top: 14px; padding: 5px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--gelap) 9%, var(--krem)); }
-  label { position: relative; display: grid; border-radius: 999px; cursor: pointer; }
+  .packs { position: relative; z-index: 1; padding: 12svh calc(var(--margin) + 12px) 12svh var(--margin); background: var(--krem); color: var(--gelap); }
+  header { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  header .cap { font-size: clamp(1.75rem, 3.3vw, 3.4rem); }
+  fieldset { display: flex; gap: 4px; padding: 5px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--gelap) 9%, var(--krem)); }
+  label { position: relative; display: grid; border-radius: 999px; cursor: pointer; text-align: center; }
   input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   label span { display: grid; gap: 3px; padding: 11px 30px; border-radius: inherit; font-size: var(--t-kecil); font-weight: 650; line-height: 1.15; transition: background-color 300ms, color 300ms; }
   label b { font-size: var(--t-mini); font-weight: 500; opacity: 0.8; }
   :checked + span { background: var(--gelap); color: var(--krem); }
   :focus-visible + span { outline: 2px solid var(--gelap); outline-offset: 3px; }
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 28px; margin-top: 7svh; }
-  li { display: grid; grid-template-columns: 1fr auto; gap: 22px 28px; align-content: start; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 5svh; }
+  li { display: grid; grid-template-columns: 1fr auto; gap: 22px 28px; grid-template-rows: auto 1fr; padding-bottom: 26px; background: #f7dfc0; }
   .shelf { grid-column: 1 / -1; overflow: hidden; }
   .set { position: relative; container-type: inline-size; aspect-ratio: var(--ratio); content-visibility: auto; }
   .set > img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
@@ -71,8 +70,8 @@ const n = (v: number) => v.toFixed(2);
   /* bottles are put on the shelf one after another when the package comes into view */
   :global(.motion) li:not(:global(.seen)) .bottle { opacity: 0; translate: 0 -9cqw; }
 
-  .about { display: grid; align-content: start; gap: 8px; font-size: var(--t-kecil); line-height: 1.4; }
-  h3 { font-size: var(--t-isi); }
+  .about { padding-left: 26px; display: grid; align-content: start; gap: 8px; font-size: var(--t-kecil); line-height: 1.4; }
+  h3 { margin-bottom: 4px; font-size: clamp(1.2rem, 1.65vw, 1.75rem); }
   .count { font-weight: 600; }
   .of-half, .packs:has([value='half']:checked) .of-basic { display: none; }
   .packs:has([value='half']:checked) .of-half { display: inline; }
@@ -81,7 +80,7 @@ const n = (v: number) => v.toFixed(2);
   .proof { display: flex; align-items: center; gap: 7px; font-size: 0.9375rem; font-weight: 600; }
   .proof svg { width: 16px; fill: currentColor; }
   .proof i { width: 1px; height: 12px; margin-inline: 4px; background: currentColor; opacity: 0.4; }
-  .deal { display: grid; justify-items: end; align-content: start; gap: 16px; }
+  .deal { padding-right: 26px; display: grid; justify-items: end; align-content: start; gap: 16px; }
   .deal p { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; gap: 2px 10px; }
   .deal small { grid-column: 1 / -1; justify-self: end; font-size: var(--t-mini); }
   .deal strong { font-size: clamp(1.5rem, 2.1vw, 2.2rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
@@ -90,19 +89,22 @@ const n = (v: number) => v.toFixed(2);
 
   @media (hover: hover) { .bottle:hover { translate: 0 -1.2cqw; transition-delay: 0s; transition-duration: 350ms; } }
   @media (prefers-reduced-motion: reduce) { .set > .bottle { transition: none; } }
-  @media (max-width: 1023px) and (min-width: 768px) { li { grid-template-columns: 1fr; } .deal { justify-items: start; } .deal p, .deal small { justify-content: start; justify-self: start; } }
+  @media (max-width: 1023px) and (min-width: 768px) { li { grid-template-columns: 1fr; } .deal { padding-inline: 26px; justify-items: start; } .about { padding-right: 26px; } .deal p, .deal small { justify-content: start; justify-self: start; } }
   @media (max-width: 767px) {
     .packs { padding: 12svh var(--margin) 10svh; }
+    header { display: grid; grid-template-columns: 1fr; }
     fieldset { width: 100%; }
     label { flex: 1; }
     label span { padding-inline: 8px; }
-    .grid { grid-template-columns: 1fr; gap: 52px; }
-    li { grid-template-columns: 1fr; gap: 16px; }
-    .shelf { margin-inline: calc(var(--margin) * -1); }
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    li { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 20px; }
+    .about, .deal { padding-inline: 18px; }
     .set { width: 124%; margin-left: -12%; } /* closer, so the labels stay readable */
     .deal { grid-template-columns: 1fr auto; justify-items: stretch; align-items: end; }
     .deal p { justify-content: start; }
-    .deal small { justify-self: start; }
-    .button { padding-inline: 24px; }
+    .deal small { grid-column: 1; justify-self: start; }
+    .deal em { grid-area: 1 / 2; justify-self: end; }
+    .deal strong { grid-column: 1 / -1; }
+    .button { padding-inline: 18px; white-space: nowrap; }
   }
 </style>

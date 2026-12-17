@@ -41,8 +41,8 @@ export function createTimeline(mobile: boolean) {
     dist: track(
       ['pembuka', 0, m(0.7, 0.92)], ['pembuka', 1, m(0.56, 0.68)], ['gelap', 0.45, m(0.5, 0.64)], ['gelap', 1, m(0.62, 0.8)],
       ['bahan', 0.3, m(0.7, 0.86)], ['bahan', 0.95, m(0.7, 0.86)], ['bawa', 0.08, m(0.92, 1.2)], ['bawa', 0.22, m(0.92, 1.2)], ['bawa', 0.3, m(0.8, 1.0)],
-      ['bawa', 0.6, m(0.8, 1.0)], ['bawa', 0.61, m(0.62, 0.84)], ['bawa', 0.8, m(0.66, 0.88)], ['bawa', 1, m(1.02, 1.06)],
-      ['dapur', 0.28, m(0.96, 1)], ['dapur', 0.42, m(0.84, 0.92)], ['dapur', 0.56, m(1.15, 1.2)], ['dapur', 0.88, m(0.86, 0.96)], ['kocok', 0.1, m(0.7, 0.86)],
+      ['bawa', 0.6, m(0.8, 1.0)], ['bawa', 0.61, m(0.62, 0.84)], ['bawa', 0.8, m(0.66, 0.88)], ['bawa', 1, m(1.02, 1.36)],
+      ['dapur', 0.28, m(0.96, 1.3)], ['dapur', 0.42, m(0.84, 1.32)], ['dapur', 0.56, m(1.15, 1.2)], ['dapur', 0.88, m(0.86, 0.96)], ['kocok', 0.1, m(0.7, 0.86)],
       ['kocok', 0.36, m(0.74, 1.02)], ['kocok', 0.88, m(0.74, 1.02)], ['embun', 0.16, m(0.2, 0.3)], ['embun', 0.9, m(0.185, 0.28)], ['embun', 1, m(0.185, 0.28)],
       ['cara', 0, m(0.8, 1.06)], ['poster', 1, m(0.8, 1.06)], ['pesan', 0.4, m(0.74, 1.0)],
     ),
@@ -55,7 +55,7 @@ export function createTimeline(mobile: boolean) {
       ['bawa', 0.6, 0], ['bawa', 0.61, -0.12], ['bawa', 1, 0.0], ['dapur', 0.28, 0.07], ['dapur', 0.5, -0.06], ['dapur', 0.6, 0], ['kocok', 0.88, 0], ['embun', 0.2, 0.3], ['embun', 0.95, 0.12], ['embun', 1, 0.12], ['cara', 0, 0],
     ),
     targetX: track(
-      ['bawa', 0.8, 0], ['bawa', 1, m(-0.12, 0)], ['dapur', 0.42, m(-0.1, 0)], ['dapur', 0.6, 0],
+      ['bawa', 0.8, 0], ['bawa', 1, m(-0.12, 0.022)], ['dapur', 0.42, m(-0.1, 0.022)], ['dapur', 0.6, 0],
     ),
     targetY: track(
       ['pembuka', 1, 0], ['gelap', 0.9, MID], ['bahan', 1, MID], ['bawa', 0.6, MID], ['bawa', 0.61, 0.098], ['bawa', 0.8, 0.1], ['bawa', 1, m(0.13, 0.12)],
@@ -68,7 +68,7 @@ export function createTimeline(mobile: boolean) {
       ['gelap', 0, 0], ['bawa', 1, 0], ['embun', 0.05, 0], ['embun', 0.2, m(0.2, 0.1)], ['embun', 0.95, m(0.2, 0.1)], ['embun', 1, 0], ['pesan', 0.35, 0], ['pesan', 0.55, m(0, -0.13)],
     ),
     shiftY: track(
-      ['pembuka', 0.1, m(0, 0.045)], ['pembuka', 1, 0], ['gelap', 0.3, m(0, 0.04)], ['gelap', 1, m(0, 0.02)], ['bahan', 0.12, m(-0.1, -0.04)], ['bahan', 0.95, m(-0.1, -0.04)], ['bawa', 0.06, 0], ['bawa', 0.86, 0], ['dapur', 0.03, m(0, 0.17)], ['dapur', 0.66, m(0, 0.17)], ['dapur', 0.8, 0],
+      ['pembuka', 0.1, m(0, 0.045)], ['pembuka', 1, 0], ['gelap', 0.3, m(0, 0.04)], ['gelap', 1, m(0, 0.02)], ['bahan', 0.12, m(-0.1, -0.04)], ['bahan', 0.95, m(-0.1, -0.04)], ['bawa', 0.06, 0], ['bawa', 0.86, 0], ['bawa', 0.97, m(0, -0.1)], ['dapur', 0.05, m(0, 0.17)], ['dapur', 0.66, m(0, 0.17)], ['dapur', 0.8, 0],
       ['dapur', 1, 0], ['kocok', 0.36, m(-0.16, -0.14)], ['kocok', 0.88, m(-0.16, -0.14)], ['embun', 0.16, m(0, 0.08)], ['embun', 1, m(0, 0.08)], ['cara', 0, -0.1], ['cara', 0.2, m(0, 0.07)],
       ['poster', 0.5, m(0, 0.07)], ['poster', 0.51, 1.1], ['poster', 1, 1.1], ['pesan', 0.45, m(-0.2, -0.04)],
     ),
@@ -90,6 +90,10 @@ export function createTimeline(mobile: boolean) {
       ['cara', 0, 0.2], ['cara', 0.35, -0.5], ['cara', 0.7, 0.45], ['cara', 1, -0.1], ['pesan', 0, -0.5], ['pesan', 0.5, 0],
     ),
     bottle: track(['bawa', 0.36, 1], ['bawa', 0.361, 0], ['bawa', 0.6, 0], ['bawa', 0.601, 1], ['embun', 0.985, 1], ['embun', 0.99, 0], ['kulit', 0.99, 0], ['kulit', 1, 1]),
+    /** the five other flavours on the kitchen table: in as the cover opens, out before the camera climbs */
+    others: track(['bawa', 0.83, 0], ['bawa', 0.97, 1], ['dapur', 0.395, 1], ['dapur', 0.475, 0]),
+    /** the two other flavours beside the chosen bottle on the first screen: there at rest, gone once the page moves */
+    trio: track(['pembuka', 0.03, 1], ['pembuka', 0.36, 0]),
     // ---- filling
     fill: track(['bahan', 0.2, 1], ['bahan', 0.36, 0], ['bahan', 0.52, 0], ['bahan', 0.84, 1]),
     stream: track(['bahan', 0.49, 0], ['bahan', 0.53, 1], ['bahan', 0.8, 1], ['bahan', 0.835, 0]),
@@ -112,7 +116,7 @@ export function createTimeline(mobile: boolean) {
     rim: track(['pembuka', 0.3, 0], ['gelap', 0.1, 1], ['bawa', 0.3, 1], ['bawa', 0.6, 1], ['bawa', 0.601, 0], ['embun', 0.1, 0], ['embun', 0.3, 0.5], ['embun', 0.98, 0.5], ['cara', 0, 1]),
     cool: track(['dapur', 0.25, 0], ['dapur', 0.32, 1], ['dapur', 0.46, 1], ['dapur', 0.54, 0], ['embun', 0.1, 0], ['embun', 0.24, 0.5], ['embun', 1, 0.5], ['cara', 0, 0]),
     /** falling slices behind the closing words */
-    rain: track(['pesan', 0.98, 0], ['penutup', 0.5, 1]),
+    rain: track(['penutup', 0.4, 0], ['penutup', 0.95, 1]),
   } satisfies Record<string, Track>;
 }
 

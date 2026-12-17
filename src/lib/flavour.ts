@@ -1,5 +1,6 @@
 // Puts one flavour on the page: words, pictures, colours, and the address, so a link keeps the choice.
-import { first, flavourOf, galleryOf, picture, pillsOf, themeOf, wordsOf, type Flavour, type Ingredient, type Word } from '../content/flavours';
+import { gallery } from '../content/gallery';
+import { first, flavourOf, picture, pillsOf, themeOf, wordsOf, type Flavour, type Ingredient, type Word } from '../content/flavours';
 
 const root = document.documentElement;
 const all = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
@@ -34,7 +35,6 @@ export function dress(flavour: Flavour) {
   }
   for (const el of all('[data-f-label]')) el.setAttribute('aria-label', words.bottle);
 
-  const gallery = galleryOf(flavour);
   const figures = fit(document.querySelector('.slides')!, 'figure', gallery.length);
   const thumbs = fit(document.querySelector('[data-thumbs]')!, 'img', gallery.length) as HTMLImageElement[];
   gallery.forEach((slide, i) => {

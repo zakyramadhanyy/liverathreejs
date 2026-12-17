@@ -43,7 +43,6 @@ import { product, site, ui } from '../content/product';
   .tab span { writing-mode: vertical-rl; display: flex; align-items: center; gap: 10px; }
   .tab span::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
   .tab:global(.on-cream) { background: var(--gelap); color: var(--krem); }
-  :global(html.motion) .nav .brand { opacity: var(--brand, 1); }
   @media (hover: hover) { .tab:hover { width: 46px; background: var(--jus); color: var(--gelap); } }
 
   @media (max-width: 767px) {
@@ -64,5 +63,6 @@ import { product, site, ui } from '../content/product';
     .tab span { writing-mode: horizontal-tb; }
     .menu[open] ~ .tab, :global(html.js:not(.past-hero)) .tab, :global(html.own-order) .tab { opacity: 0; visibility: hidden; }
   }
-  :global(html.own-order) .tab { opacity: 0; visibility: hidden; }
+  /* next to the buy buttons it would only be in the way */
+  :global(html:is(.own-order, .selling)) .tab { opacity: 0; visibility: hidden; }
 </style>
