@@ -7,7 +7,7 @@ export const product = {
   volume: '250 ml',
   /** TODO: from the owner. Format the price like "Rp 00.000". */
   price: null as string | null,
-  /** TODO: where the order button goes (WhatsApp, marketplace or own shop). */
+  /** TODO: where a single bottle is ordered. Until then the order buttons go to the packages. */
   orderUrl: null as string | null,
   /** TODO: delivery cost and schedule, shown next to the price. */
   delivery: null as string | null,
@@ -92,6 +92,19 @@ export const film = {
       ['Gula tambahan', 'Tidak ada'],
     ],
   },
+  packs: {
+    eyebrow: 'Paket detox',
+    title: 'Pilih paketnya',
+    body: 'Empat susunan rasa, dua pilihan jumlah.',
+    choose: 'Jumlah botol',
+    prefix: 'Paket Detox',
+    alt: 'Botol-botol di rak kayu: Paket Detox',
+    flavours: 'Rasa:',
+    rating: 'Rating ',
+    from: 'Mulai',
+    buy: 'Beli di Shopee',
+    source: (date: string) => `Harga, potongan, rating, dan jumlah terjual dilihat di Shopee pada ${date} dan bisa berubah. Gambar menunjukkan contoh susunan. Harga tiap pilihan dan rasa yang dikirim mengikuti halaman produk di Shopee.`,
+  },
   end: { title: ['Besok pagi,', 'satu lagi?'], body: ['Satu botol di meja dapur,', 'sebelum hari dimulai.'] },
 };
 
@@ -100,14 +113,14 @@ export const ui = {
     { label: 'Buah', href: '#buah', act: ['gelap', 'bahan', 'bawa'] },
     { label: 'Dapur', href: '#dapur', act: ['dapur', 'kocok', 'embun'] },
     { label: 'Isi', href: '#isi', act: ['kulit', 'cara', 'poster'] },
-    { label: 'Pesan', href: '#pesan', act: ['pesan', 'penutup'] },
+    { label: 'Pesan', href: '#pesan', act: ['pesan'] },
+    { label: 'Paket', href: '#paket', act: ['paket', 'penutup'] },
   ],
   menu: 'Menu',
   scrollHint: 'Gulir untuk melanjutkan',
   orderTab: 'Pesan sekarang',
   orderNow: 'Pesan sekarang',
   orderNamed: `Pesan ${product.name}`,
-  orderMissing: 'Link pemesanan belum tersedia.',
   notFound: 'Halaman tidak ditemukan.',
   backHome: 'Kembali ke halaman utama',
   loading: 'Memuat',
@@ -121,7 +134,12 @@ export const ui = {
 
 /** Open items. Placeholders in use must never be presented as the real thing. */
 export const TODO = [
-  'Price and order link',
+  'Price and order link of a single bottle',
+  'Detox packages: which flavours are in the 12 and the 6 (the shelves show an example), and the price of each size',
+  'Detox packages: product links on Shopee (the buttons open the shop), and prices kept up to date in packages.json',
+  'Names and labels of three Level 1 bottles that are too small to read on the picture (level-1-a, -b, -c)',
+  'Ingredients on the package pictures differ from the product photos (Summer Red, Orange Boost, Green Light); the photos are used',
+  'Confirm that package names with a medical condition (GERD) may be used in advertising',
   'Real bottle diameter and height (52 x 156 mm is an estimate)',
   'Original label file (the current one comes from livera-3d-source)',
   'Photo of the open bottle neck (the neck is generic)',

@@ -3,7 +3,7 @@
   "framework": "astro",
   "headers": [
     {
-      "source": "/(_astro|models|kitchen|stills|rasa)/(.*)",
+      "source": "/(_astro|models|kitchen|stills|rasa|paket)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]

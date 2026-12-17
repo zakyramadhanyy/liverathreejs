@@ -268,9 +268,7 @@ html:not(.motion) .strip { overflow-x: auto; }
 .buy-left, .buy-right { position: absolute; bottom: 12svh; text-align: left; font-size: var(--t-kecil); line-height: 1.4; }
 .buy-left { left: 6vw; width: min(24vw, 22rem); z-index: 2; }
 .buy-left h3 { margin-bottom: 10px; font-size: var(--t-isi); }
-.buy-left .missing, .buy-left .button { margin-top: 20px; }
-.buy-left .missing .button { margin-top: 0; }
-.buy .buy-left .missing { justify-items: start; }
+.buy-left .button { margin-top: 20px; }
 .price { font-size: var(--t-sub); font-weight: 650; }
 .buy-right { right: 8vw; width: min(20vw, 17rem); display: grid; gap: 14px; font-weight: 600; }
 .buy-right li { display: flex; align-items: center; gap: 14px; }

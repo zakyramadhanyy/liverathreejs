@@ -64,6 +64,8 @@ interface Range { start: number; end: number }
 const size = { w: 1, h: 1, phone: false, max: 1 };
 let ranges: Range[] = [];
 let light: Range = { start: 0, end: 0 };
+let sale: Range = { start: 0, end: 0 };
+const packs = $('.packs');
 const name = $('.hero .name'), brand = $('.nav .brand'), tab = $('.tab');
 const word = $('[data-word]'), docked = $('.carry .docked'), win = $('[data-window]');
 const cover = $('.cover');
@@ -101,6 +103,9 @@ function measure() {
     return { start: top, end: top + height };
   });
   light = { start: lerp(ranges[index('kulit')]!.start, ranges[index('kulit')]!.end, 0.76), end: ranges[index('cara')]!.start + h - 30 };
+
+  const shop = packs.getBoundingClientRect();
+  sale = { start: shop.top + y, end: shop.bottom + y };
 
   const n = bare(name), b = bare(brand);
   box.name = { x: b.left - n.left, y: b.top - n.top, k: b.height / n.height };
@@ -247,6 +252,7 @@ function peeling(p: number) {
 
 let stage: Stage | undefined;
 let shown: number | undefined;
+let here = '';
 function frame(t: number, y: number, real: number) {
   const i = Math.min(acts.length - 1, Math.floor(t)), p = t - i;
   if (shown !== i) {
@@ -257,10 +263,6 @@ function frame(t: number, y: number, real: number) {
       if (f) f.style.visibility = flow ? (acts[k] !== 'kulit' || i >= k ? 'visible' : 'hidden') : k === i ? 'visible' : 'hidden';
     });
     for (const text of texts) if (text.act !== i) showText(text, text.act < i ? 1 : 0);
-    for (const link of $$('.links a')) {
-      if (link.dataset.act!.split(' ').includes(acts[i]!)) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    }
     root.classList.toggle('past-hero', i > 0);
     // settle the specials of acts we skipped over
     hero(i > 0 ? 1 : 0);
@@ -292,10 +294,20 @@ function frame(t: number, y: number, real: number) {
   // things that belong to the page itself follow the real scroll
   const middle = real + size.h * 0.55;
   rows.forEach((row, k) => row.classList.toggle('on', Math.abs(box.rows[k]! - middle) < row.offsetHeight * 0.55));
-  root.classList.toggle('light', y >= light.start && real < light.end);
+  const selling = real >= sale.start - 30 && real < sale.end - 30;
+  root.classList.toggle('selling', selling);
+  const place = selling ? 'paket' : acts[i]!;
+  if (place !== here) {
+    here = place;
+    for (const link of $$('.links a')) {
+      if (link.dataset.act!.split(' ').includes(place)) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  root.classList.toggle('light', selling || (y >= light.start && real < light.end));
   root.classList.toggle('own-order', (i === index('pesan') && p > 0.5) || i > index('pesan'));
   const down = box.tab * clamp01(real / size.max);
-  root.style.setProperty('--tab', `${down.toFixed(1)}px`);
+  tab.style.setProperty('--tab', `${down.toFixed(1)}px`); // not on the root: that would restyle the whole page every frame
   tab.classList.toggle('on-cream', y >= light.start && real + down + tab.offsetHeight / 2 < ranges[index('cara')]!.start + size.h);
   stage?.setTime(t, Math.max(0, (real - ranges[index('pesan')]!.end) / size.h));
 }
@@ -417,7 +429,7 @@ function film(live: Stage) {
 /** Opens the pictures one by one while nothing else happens, so none is decoded mid-scroll. */
 async function prepare() {
   const flavour = current;
-  const pictures = $$('main img') as HTMLImageElement[];
+  const pictures = $$('main img:not(.packs img)') as HTMLImageElement[]; // the packages load when they come near
   for (const src of [picture(flavour, 'kulit'), '/stills/daun.v1.webp', '/stills/bingkai.v1.webp']) {
     const image = new Image();
     image.src = src;
@@ -493,11 +505,11 @@ function quiet(live: Stage) {
 }
 
 function fallBack() {
-  root.classList.remove('motion', 'is-live', 'light');
+  root.classList.remove('motion', 'is-live', 'light', 'selling');
   loader.remove();
   $('#notice').hidden = false;
   for (const el of $$('body [style]')) if (!el.style.getPropertyValue('--len') && !el.closest('.flavours')) el.removeAttribute('style');
-  for (const name of ['--brand', '--tab']) root.style.removeProperty(name);
+  root.style.removeProperty('--brand');
   picker(undefined, () => {});
 }
 

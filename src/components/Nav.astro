@@ -13,7 +13,7 @@ import { product, site, ui } from '../content/product';
     </nav>
   </details>
 </header>
-<a class="tab" href="#pesan"><span>{ui.orderTab}</span></a>
+<a class="tab" href="#paket"><span>{ui.orderTab}</span></a>
 
 <style>
   .nav {
@@ -24,6 +24,9 @@ import { product, site, ui } from '../content/product';
   }
   .nav a, summary { color: inherit; text-decoration: none; pointer-events: auto; }
   :global(html.light) .nav { color: var(--gelap); }
+  /* over the package pictures */
+  .nav::before { content: ''; position: absolute; inset: 0 0 -28px; z-index: -1; background: linear-gradient(var(--krem) 20%, transparent); opacity: 0; transition: opacity 400ms; }
+  :global(html.selling) .nav::before { opacity: 0.92; }
   .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
   .links { display: flex; gap: 24px; }
   .links a { padding: 12px 0 4px; border-bottom: 1px dashed transparent; }

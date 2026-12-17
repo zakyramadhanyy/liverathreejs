@@ -1,5 +1,6 @@
 // Prints the label of every flavour in src/content/flavours.json from the original artwork.
 // Writes livera-3d-source/labels/<id>.png (for Blender) and public/rasa/<id>/label.v1.webp (for the page).
+// The bottles of src/content/packages.json are only shown small, so they get the first file alone.
 // Only what differs on the real label changes: the name, the ingredients and the small icons.
 // Usage: npm run labels
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -8,6 +9,7 @@ import { chromium } from '@playwright/test';
 
 const file = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
 const flavours = JSON.parse(await readFile(file('src/content/flavours.json'), 'utf8'));
+const { bottles } = JSON.parse(await readFile(file('src/content/packages.json'), 'utf8'));
 const source = await readFile(file('livera-3d-source/label.svg'), 'utf8');
 
 /** Everything from the flavour name down is set again; the upper half stays the original artwork. */
@@ -37,16 +39,42 @@ function artwork({ name, width, lines, fresh, italic }) {
     </g></svg>`;
 }
 
+/** As on the detox package pictures: other icons, no line above the ingredients. No name yet, no name printed. */
+function careArtwork({ name, width, lines }) {
+  const art = artwork({ name, width, lines: [], fresh: 'FRESH.', italic: false });
+  const body = art.slice(0, name ? art.indexOf('<text x="120" y="1159"') : art.indexOf('<mask id="name"'));
+  const text = (x, y, size, content) => `<text x="${x}" y="${y}" font-size="${size}" font-weight="500">${content}</text>`;
+  return `${body}${lines.map((line, i) => text(120, 1165 + i * 62, 54, line)).join('')}
+    <g fill="none" stroke="#fff" stroke-width="5.6"><rect x="105" y="1400" width="703" height="333" rx="19"/><path d="M606 1400V1733M105 1568H808"/>
+      <path d="M669 1480L718 1437L767 1488L715 1537L662 1490" stroke-width="12"/><path d="M685 1442L637 1488L687 1539" stroke-width="9"/>
+      <path d="M164 1440h24v20l10 18v52q0 12 -12 12h-20q-12 0 -12 -12v-52l10 -18z"/><path d="M176 1606v88M138 1628l76 44M214 1628l-76 44"/></g>
+    ${text(239, 1476, 45.7, 'Shake before')}${text(239, 1528, 45.7, 'drinking')}${text(239, 1666, 45.7, 'Keep refrigerated').replace('<text', '<text textLength="345" lengthAdjust="spacingAndGlyphs"')}
+    <text x="634" y="1666" font-size="45.7" font-weight="700" textLength="143" lengthAdjust="spacingAndGlyphs">250 ml</text></svg>`;
+}
+
+/** The smoothie has a label of its own. */
+function smoothieArtwork({ name }) {
+  const head = source.slice(0, source.indexOf('</style>') + 8);
+  return `${head}<mask id="s"><rect width="904" height="1810" fill="#fff"/><text x="452" y="842" text-anchor="middle" font-size="96" font-weight="700" style="fill:#000">smoothies</text></mask>
+    <g fill="none" stroke="#fff" stroke-width="26"><path d="M470 330L590 215L710 340L585 465L455 340"/><path d="M500 225L350 345L500 470" /><path d="M400 225L250 345L400 470"/></g>
+    <text x="452" y="620" text-anchor="middle" font-size="120" font-weight="500" fill="#fff" textLength="440">LIVERA</text>
+    <rect x="130" y="750" width="644" height="128" rx="10" fill="#fff" mask="url(#s)"/>
+    <text x="452" y="1010" text-anchor="middle" font-size="100" font-weight="700" textLength="650" lengthAdjust="spacingAndGlyphs" style="fill:#3a1418">${name}</text></svg>`;
+}
+const kinds = { care: careArtwork, smoothie: smoothieArtwork };
+
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1024, height: 2048 } });
 await mkdir(file('livera-3d-source/labels'), { recursive: true });
-for (const flavour of flavours) {
+for (const flavour of [...flavours, ...bottles]) {
   if (!flavour.label) continue; // printed in the model itself
-  await page.setContent(`<style>body{margin:0}svg{display:block}</style>${artwork(flavour.label)}`);
+  const draw = kinds[flavour.label.kind] ?? artwork;
+  await page.setContent(`<style>body{margin:0}svg{display:block}</style>${draw(flavour.label)}`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
   const png = await page.screenshot({ omitBackground: true });
   await writeFile(file(`livera-3d-source/labels/${flavour.id}.png`), png);
+  if (flavour.label.kind) continue;
   const webp = await page.evaluate(async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;

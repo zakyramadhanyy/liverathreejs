@@ -1,0 +1,137 @@
+{
+  "shop": "https://shopee.co.id/livera_id",
+  "checked": "17 Desember 2026",
+  "sizes": [
+    {
+      "id": "basic",
+      "name": "Detox Basic",
+      "bottles": 12
+    },
+    {
+      "id": "half",
+      "name": "Detox Half Day",
+      "bottles": 6
+    }
+  ],
+  "shelf": {
+    "width": 0.66,
+    "height": 0.44,
+    "centre": 0.168,
+    "tilt": 8,
+    "step": 0.15,
+    "back": 0.05,
+    "front": -0.04,
+    "gap": 0.074,
+    "gapHalf": 0.112,
+    "cut": [0.1, 0.19],
+    "cutCentre": 0.079
+  },
+  "packages": [
+    {
+      "id": "level-1",
+      "name": "Basic Level 1",
+      "price": "Rp 203.400",
+      "discount": "-20%",
+      "rating": "5,0",
+      "sold": "1RB+ terjual",
+      "url": null,
+      "back": ["level-1-a", "pinacolada", "super-green", "green-glow", "summer-red", "level-1-b"],
+      "front": ["level-1-c", "super-green", "power-berry", "pinacolada", "matcha-breeze", "green-light"]
+    },
+    {
+      "id": "level-2",
+      "name": "Basic Level 2",
+      "price": "Rp 203.400",
+      "discount": "-20%",
+      "rating": "4,9",
+      "sold": "876 terjual",
+      "url": null,
+      "back": ["summer-red", "pinacolada", "super-green", "golden-elixir", "orange-boost", "green-light"],
+      "front": ["pinacolada", "summer-red", "hydrating-elixir", "orange-boost", "green-glow", "super-green"]
+    },
+    {
+      "id": "gerd-wanita",
+      "name": "GERD Wanita",
+      "price": "Rp 203.400",
+      "discount": "-20%",
+      "rating": "5,0",
+      "sold": "661 terjual",
+      "url": null,
+      "back": ["matcha-breeze", "green-light", "super-green", "pinacolada", "orange-boost", "green-glow"],
+      "front": ["pinacolada", "orange-boost", "green-light", "matcha-breeze", "green-glow", "super-green"]
+    },
+    {
+      "id": "gerd-pria",
+      "name": "GERD Pria",
+      "price": "Rp 203.400",
+      "discount": "-20%",
+      "rating": "5,0",
+      "sold": "41 terjual",
+      "url": null,
+      "back": ["matcha-breeze", "golden-elixir", "super-green", "pinacolada", "orange-boost", "green-glow"],
+      "front": ["pinacolada", "super-green", "golden-elixir", "orange-boost", "green-glow", "matcha-breeze"]
+    }
+  ],
+  "bottles": [
+    {
+      "id": "golden-elixir",
+      "name": "Golden Elixir",
+      "label": { "kind": "care", "name": "GOLDEN ELIXIR", "width": 720, "lines": ["Pineapple, Ginger,", "Orange, Carrot,", "Lemon."] },
+      "juice": { "deep": "#d89e0e", "mid": "#f0b010", "lite": "#f2b828", "pulp": "#f6cd66", "bubble": "#fbe8ba" }
+    },
+    {
+      "id": "super-green",
+      "name": "Super Green",
+      "label": { "kind": "care", "name": "SUPER GREEN", "width": 710, "lines": ["Kale, Spinach, Pear,", "Apple, Pineapple, Ginger"] },
+      "juice": { "deep": "#0a4712", "mid": "#0b4f14", "lite": "#23612c", "pulp": "#719468", "bubble": "#c4d1bb" }
+    },
+    {
+      "id": "green-glow",
+      "name": "Green Glow",
+      "label": { "kind": "care", "name": "GREEN GLOW", "width": 690, "lines": ["Pineapple, Pear,", "Cucumber, Horenso"] },
+      "juice": { "deep": "#86971b", "mid": "#95a81e", "lite": "#a0b134", "pulp": "#c2c86e", "bubble": "#e6e6be" }
+    },
+    {
+      "id": "pinacolada",
+      "name": "Pinacolada",
+      "label": { "kind": "care", "name": "PINACOLADA", "width": 690, "lines": ["Pineapple,", "Coconut, Lemon"] },
+      "juice": { "deep": "#eccf85", "mid": "#fbdc8e", "lite": "#fbe09c", "pulp": "#fde7b1", "bubble": "#fef3d8" }
+    },
+    {
+      "id": "hydrating-elixir",
+      "name": "Hydrating Elixir",
+      "label": { "kind": "care", "name": "HYDRATING ELIXIR", "width": 720, "lines": ["Pir, Kelapa, Nanas"] },
+      "juice": { "deep": "#e4ba33", "mid": "#f3c636", "lite": "#f4cd4e", "pulp": "#f8db81", "bubble": "#fceec3" }
+    },
+    {
+      "id": "matcha-breeze",
+      "name": "Matcha Breeze",
+      "label": { "kind": "care", "name": "MATCHA BREEZE", "width": 720, "lines": ["Matcha, Peppermint"] },
+      "juice": { "deep": "#a9b25c", "mid": "#b4bd62", "lite": "#bdc575", "pulp": "#d6d699", "bubble": "#edebce" }
+    },
+    {
+      "id": "power-berry",
+      "name": "Power Berry",
+      "label": { "kind": "smoothie", "name": "POWER BERRY", "width": 700, "lines": [] },
+      "juice": { "deep": "#b06870", "mid": "#c4737c", "lite": "#ca8189", "pulp": "#dda9a4", "bubble": "#f1dad4" }
+    },
+    {
+      "id": "level-1-a",
+      "name": null,
+      "label": { "kind": "care", "name": "", "width": 700, "lines": [] },
+      "juice": { "deep": "#cfa46b", "mid": "#dcae72", "lite": "#e0b883", "pulp": "#eccea2", "bubble": "#f7e8d2" }
+    },
+    {
+      "id": "level-1-b",
+      "name": null,
+      "label": { "kind": "care", "name": "", "width": 700, "lines": [] },
+      "juice": { "deep": "#794e27", "mid": "#86572b", "lite": "#926840", "pulp": "#b99975", "bubble": "#e2d3c1" }
+    },
+    {
+      "id": "level-1-c",
+      "name": null,
+      "label": { "kind": "care", "name": "", "width": 700, "lines": [] },
+      "juice": { "deep": "#d5a132", "mid": "#edb338", "lite": "#efbb4c", "pulp": "#f5ce7d", "bubble": "#fbe9c4" }
+    }
+  ]
+}

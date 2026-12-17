@@ -10,6 +10,7 @@ import OrderButton from '../components/OrderButton.astro';
 import { outline } from '../content/outline';
 import { first, galleryOf, picture, pillsOf, wordsOf, type Word } from '../content/flavours';
 import { film, product, site, ui } from '../content/product';
+import Packages from '../components/Packages.astro';
 import Flavours from '../components/Flavours.astro';
 const { hero, dark, fruit, carry, kitchen, shake, dew, peel, cards, steps, posters, order, end } = film;
 const word = site.brand.toUpperCase();
@@ -280,11 +281,13 @@ const slides = galleryOf(first);
         </dl>
       </section>
 
+      <Packages />
+
       <footer class="act flow end" data-act="penutup">
         <div class="end-copy">
           <p class="end-title cap" data-reveal>{end.title.map((l) => <span class="line">{l}</span>)}</p>
           <p class="cap second" data-reveal>{end.body.map((l) => <span class="line">{l}</span>)}</p>
-          <OrderButton label={ui.orderNamed} fallback="#pesan" />
+          <OrderButton label={ui.orderNamed} />
         </div>
         <p class="fine"><b>{site.brand}</b><span>{product.name} <span data-f="name">{w.name}</span> {product.volume}</span></p>
       </footer>
