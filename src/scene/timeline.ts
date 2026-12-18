@@ -17,14 +17,32 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 type Key = [act: Act, p: number, value: number];
 export type Track = (time: number) => number;
 
-/** Eased steps between keys. Equal neighbours hold still. */
+/** Keys closer than this are a cut: the value jumps behind a change of scene. */
+const CUT = 0.015;
+
+/**
+ * A curve through the keys that keeps its speed while it passes them (monotone cubic, so it never
+ * overshoots). It rests only where the value turns round, holds, starts, ends or cuts.
+ */
 function track(...keys: Key[]): Track {
   const times = keys.map(([a, p]) => at(a, p));
   const values = keys.map((k) => k[2]);
+  const gaps = times.slice(1).map((t, i) => t - times[i]!);
+  const slopes = gaps.map((h, i) => (h > CUT ? (values[i + 1]! - values[i]!) / h : 0));
+  const speeds = values.map((_, i) => {
+    const a = slopes[i - 1] ?? 0, b = slopes[i] ?? 0;
+    if (a * b <= 0) return 0;
+    const p = gaps[i - 1]!, q = gaps[i]!;
+    return (3 * (p + q)) / ((2 * q + p) / a + (q + 2 * p) / b);
+  });
   return (time) => {
     if (time <= times[0]!) return values[0]!;
     for (let i = 1; i < times.length; i++) {
-      if (time < times[i]!) return lerp(values[i - 1]!, values[i]!, smooth((time - times[i - 1]!) / (times[i]! - times[i - 1]!)));
+      if (time >= times[i]!) continue;
+      const h = gaps[i - 1]!, t = (time - times[i - 1]!) / h;
+      if (h <= CUT) return lerp(values[i - 1]!, values[i]!, smooth(t));
+      const rise = values[i]! - values[i - 1]!;
+      return values[i - 1]! + rise * smooth(t) + h * t * (1 - t) * (speeds[i - 1]! * (1 - t) - speeds[i]! * t);
     }
     return values.at(-1)!;
   };

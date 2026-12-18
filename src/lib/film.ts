@@ -351,7 +351,7 @@ function film(live: Stage) {
   stage = live;
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true });
-  const lenis = new Lenis({ autoRaf: false, lerp: 0.12 });
+  const lenis = new Lenis({ autoRaf: false, lerp: 0.1 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.lagSmoothing(0);
 
@@ -359,7 +359,7 @@ function film(live: Stage) {
   measure();
   const tween = gsap.to(head, {
     y: () => size.max, ease: 'none', duration: 1,
-    scrollTrigger: { start: 0, end: 'max', scrub: 1, invalidateOnRefresh: true, onRefreshInit: measure },
+    scrollTrigger: { start: 0, end: 'max', scrub: 0.25, invalidateOnRefresh: true, onRefreshInit: measure },
   });
   let lastY = -1, lastReal = -1;
   const update = (force = false) => {
