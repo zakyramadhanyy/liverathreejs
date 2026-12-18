@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Flavour } from '../content/flavours';
 import { cut, onTable } from '../content/packages';
 import { loadMap } from './Bottle';
+import { SHADOW_Y } from './Kitchen';
 import { clamp01, smooth, type Pose } from './timeline';
 
 /** Places around the bottle in metres (x to the right, z to the viewer), in the order they arrive. */
@@ -80,7 +81,7 @@ export async function createLineup(anisotropy: number, shadow: THREE.Texture) {
         g.picture.position.set(x, cut.centre + 0.004 + (1 - k) * 0.07, z);
         g.picture.quaternion.copy(camera.quaternion);
         g.picture.renderOrder = 2 + (z + 0.2); // the nearest is drawn last
-        g.ground.position.set(x, 0.0046, z);
+        g.ground.position.set(x, SHADOW_Y, z);
         g.seen.value = clamp01(k * 1.6);
         g.dark.value = k * k * 0.6;
         g.picture.visible = g.ground.visible = k > 0.001;

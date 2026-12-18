@@ -2,7 +2,7 @@
 import { product, site, ui } from '../content/product';
 ---
 <header class="nav">
-  <a class="brand" href="#awal" aria-label={`${site.brand}, ${product.name}`}>{site.brand}</a>
+  <a class="brand" href="#awal" aria-label={`${site.brand}, ${product.name}`}><span class="logo" aria-hidden="true"></span></a>
   <nav class="links" aria-label="Utama">
     {ui.nav.map((item) => <a href={item.href} data-act={item.act.join(' ')}>{item.label}</a>)}
   </nav>
@@ -27,7 +27,8 @@ import { product, site, ui } from '../content/product';
   /* over the package pictures */
   .nav::before { content: ''; position: absolute; inset: 0 0 -28px; z-index: -1; background: linear-gradient(var(--krem) 20%, transparent); opacity: 0; transition: opacity 400ms; }
   :global(html.selling) .nav::before { opacity: 0.92; }
-  .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  .brand { display: block; }
+  .logo { display: block; height: 26px; aspect-ratio: 644 / 162; background: currentColor; -webkit-mask: url(/logo.png) center / contain no-repeat; mask: url(/logo.png) center / contain no-repeat; }
   .links { display: flex; gap: 24px; }
   .links a { padding: 12px 0 4px; border-bottom: 1px dashed transparent; }
   .links a[aria-current] { border-color: currentColor; }

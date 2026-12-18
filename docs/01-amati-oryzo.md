@@ -159,7 +159,7 @@ Tingkat kesulitan di bawah adalah perkiraan untuk membuat versi Livera, bukan un
 ### Open weight dan footer
 - **Amati:** halaman dokumen biasa bergaya makalah, ajakan penutup, partikel biji kopi, form email, dan pernyataan bahwa produknya fiktif.
 - **Tiru:** penutup yang tenang dengan satu ajakan.
-- **Modifikasi (bab 12):** botol kosong di meja bab 1, "Besok pagi, satu lagi?", tombol Pesan.
+- **Modifikasi (bab 12):** botol kosong di meja bab 1, penutup berupa ajakan "Satu aplikasi untuk member Livera" dengan tombol ke app.livera.id.
 - **Kesulitan: mudah.**
 
 ## 4. Transisi antar-bab

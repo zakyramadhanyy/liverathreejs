@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const flavours = JSON.parse(readFileSync(new URL('../src/content/flavours.json', import.meta.url), 'utf8')) as { id: string; ingredients: string[]; label: unknown }[];
 
-const shop = JSON.parse(readFileSync(new URL('../src/content/packages.json', import.meta.url), 'utf8')) as { shop: string; packages: { id: string; price: string; discount: string; sold: string; url: string | null; back: string[]; front: string[] }[] };
+const shop = JSON.parse(readFileSync(new URL('../src/content/packages.json', import.meta.url), 'utf8')) as { shop: string; packages: { id: string; price: string; threeDays: string; sold: string; url: string | null; back: string[]; front: string[] }[] };
 
 type Live = { stage: { pose: Record<string, number>; input: { turn: number } }; scrollOf: (act: string, p: number) => number };
 declare global {
@@ -96,6 +96,14 @@ test('each scene shows its own text and hides the others', async ({ page }) => {
   await expect(page.locator('.dew .title')).toBeHidden();
 });
 
+test('the closing leads to the Livera app', async ({ page }) => {
+  await open(page);
+  const link = page.locator('.end').getByRole('link', { name: /Buka Livera App/ });
+  await expect(link).toHaveAttribute('href', 'https://app.livera.id/');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noopener/);
+});
+
 test('three bottles open the page, then only the chosen one goes on', async ({ page }) => {
   const problems = watchConsole(page);
   await open(page);
@@ -174,7 +182,7 @@ test('a single bottle has no invented price, and its button leads to the package
   await expect(page.getByRole('heading', { name: 'Pilih paketnya' })).toBeInViewport();
 });
 
-test('the packages show their prices, 12 or 6 bottles, and a link to the shop', async ({ page, request }) => {
+test('the packages show their prices, one day or three days, and a link to the shop', async ({ page, request }) => {
   const problems = watchConsole(page);
   await open(page, '/?debug#paket');
   const cards = page.locator('.packs li');
@@ -183,16 +191,16 @@ test('the packages show their prices, 12 or 6 bottles, and a link to the shop', 
   for (const [i, pack] of shop.packages.entries()) {
     const card = cards.nth(i);
     await card.scrollIntoViewIfNeeded();
-    await expect(card).toContainText(pack.price);
     await expect(card).toContainText(pack.sold);
     await expect(card.getByRole('link')).toHaveAttribute('href', pack.url ?? shop.shop);
-    await expect.poll(() => shown(i)).toBe(12);
+    await expect.poll(() => shown(i)).toBe(10);
+    await expect(card).toContainText(pack.price);
   }
-  await page.getByRole('radio', { name: /Half Day/ }).check({ force: true });
-  for (const i of shop.packages.keys()) {
-    await cards.nth(i).scrollIntoViewIfNeeded(); // shelves off screen wait until they are seen
-    await expect.poll(() => shown(i)).toBe(6);
-    await expect(cards.nth(i)).toContainText('6 botol 250 ml');
+  await page.getByRole('radio', { name: /3 hari/ }).check({ force: true });
+  for (const [i, pack] of shop.packages.entries()) {
+    await cards.nth(i).scrollIntoViewIfNeeded();
+    await expect(cards.nth(i).locator('.deal .price:visible')).toContainText(pack.threeDays);
+    await expect.poll(() => shown(i)).toBe(10); // the picture stays
   }
   for (const image of new Set(shop.packages.flatMap((p) => [p.id, ...p.back, ...p.front]))) expect((await request.get(`/paket/${image}.v1.webp`)).status(), image).toBe(200);
   expect(problems).toEqual([]);
@@ -204,13 +212,11 @@ test('the skin opens onto the offer, and the packages follow directly', async ({
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(600);
     await goTo(page, 'kulit', 0.95);
-    const word = page.getByRole('heading', { name: 'hemat 20%' });
+    const word = page.getByRole('heading', { name: 'siap minum' });
     await expect(word).toBeInViewport({ ratio: 0.99 });
   }
   const next = await page.evaluate(() => document.querySelector('[data-act="kulit"].act')!.nextElementSibling!.id);
   expect(next).toBe('paket');
-  // the headline is only true while every package has this cut
-  for (const pack of shop.packages) expect(pack.discount).toBe('-20%');
 });
 
 test('the menu marks packages and contents where they are, and the floating button makes way', async ({ page }) => {
@@ -240,7 +246,7 @@ test('reduced motion shows the scenes as still pictures with all copy', async ({
   const problems = watchConsole(page);
   await open(page);
   await expect(page.locator('html')).not.toHaveClass(/motion|lenis/);
-  for (const text of ['Bukan sekadar', 'Diisi dari buah.', 'Dari merah ke hijau', 'Semuanya dimulai di dapur', 'Waktu terbaik', 'Kocok', 'Minum selagi', 'hemat 20%', 'Tiga langkah', 'Dua belas', 'Besok pagi,']) {
+  for (const text of ['Bukan sekadar', 'Diisi dari buah.', 'Dari merah ke hijau', 'Semuanya dimulai di dapur', 'Waktu terbaik', 'Kocok', 'Minum selagi', 'siap minum', 'Tiga langkah', 'Dua belas', 'Satu aplikasi']) {
     const element = page.locator('main').getByText(text).filter({ visible: true }).first();
     await element.scrollIntoViewIfNeeded();
     await expect(element).toBeVisible();
@@ -288,9 +294,8 @@ test.describe('without JavaScript', () => {
     // the number of bottles can be switched, and every package can be bought
     const card = page.locator('.packs li').first();
     await expect(card.getByRole('link', { name: /Beli di Shopee/ })).toBeVisible();
-    await page.getByRole('radio', { name: /Half Day/ }).check({ force: true });
-    await expect(card).toContainText('6 botol 250 ml');
-    await expect(card.locator('.extra').first()).toHaveCSS('opacity', '0');
+    await page.getByRole('radio', { name: /3 hari/ }).check({ force: true });
+    await expect(card.locator('.deal .price:visible')).toContainText('Rp 830.000');
   });
 });
 

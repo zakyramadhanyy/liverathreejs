@@ -27,6 +27,9 @@ const common = `
     return c * uLight;
   }`;
 
+/** Height of the soft shadow pictures. The towel is wavy and reaches 0.0059; a shadow lower than that is hidden by every crest, which leaves patches of light inside it. */
+export const SHADOW_Y = 0.0066;
+
 /** What one flavour puts on the table. */
 interface Table { id: string; counter: THREE.Texture; towel: THREE.Texture; near: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> }
 
@@ -140,7 +143,7 @@ export async function createKitchen(renderer: THREE.WebGLRenderer, small: boolea
           void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, (1.0 - texture2D(uMap, vUv).r) * uOpacity); }`,
       }),
     );
-    mesh.position.y = 0.0046;
+    mesh.position.y = SHADOW_Y;
     mesh.renderOrder = 1;
     group.add(mesh);
     return { mesh, opacity };

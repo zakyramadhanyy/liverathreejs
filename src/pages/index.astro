@@ -11,7 +11,7 @@ import { outline } from '../content/outline';
 import { gallery } from '../content/gallery';
 import { first, picture, pillsOf, wordsOf } from '../content/flavours';
 import { film, product, site, ui } from '../content/product';
-import { lowest, saving } from '../content/packages';
+import { lowest } from '../content/packages';
 import Packages from '../components/Packages.astro';
 import Flavours from '../components/Flavours.astro';
 const { hero, dark, fruit, carry, kitchen, shake, dew, peel, cards, steps, posters, order, end } = film;
@@ -191,7 +191,7 @@ const slides = gallery;
           <p class="eyebrow" data-t=".5,.58,2,2">{peel.top}</p>
           <div class="word">
             <p class="cap" data-t=".5,.6,2,2">{peel.eyebrow}</p>
-            <h2 class="huge" data-simple>{peel.word(saving)}</h2>
+            <h2 class="huge" data-simple>{peel.word}</h2>
           </div>
           <p class="body" data-t=".54,.66,2,2" data-fx="lines">{peel.body(lowest).map((l) => <span class="line">{l}</span>)}</p>
           <div class="skin" aria-hidden="true"><div class="half upper"><i></i></div><div class="half lower"><i></i></div></div>
@@ -277,21 +277,15 @@ const slides = gallery;
         </div>
       </section>
 
-      <section class="spec">
-        <dl>
-          <div><dt>{ui.flavour}</dt><dd data-f="name">{w.name}</dd></div>
-          <div><dt>{ui.ingredients}</dt><dd data-f="list">{w.list}</dd></div>
-          {order.spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-        </dl>
-      </section>
-
       <footer class="act flow end" data-act="penutup">
         <div class="end-copy">
-          <p class="end-title cap" data-reveal>{end.title.map((l) => <span class="line">{l}</span>)}</p>
-          <p class="cap second" data-reveal>{end.body.map((l) => <span class="line">{l}</span>)}</p>
-          <OrderButton label={ui.orderNamed} />
+          <p class="eyebrow" data-reveal>{end.eyebrow}</p>
+          <h2 class="end-title cap" data-reveal>{end.title.map((l) => <span class="line">{l}</span>)}</h2>
+          <p class="second" data-reveal>{end.body}</p>
+          <a class="button big" href={site.app} target="_blank" rel="noopener" data-reveal>{end.cta}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15L15 5M7 5h8v8" /></svg></a>
+          <p class="host" data-reveal>{end.host}</p>
         </div>
-        <p class="fine"><b>{site.brand}</b><span>{product.name} <span data-f="name">{w.name}</span> {product.volume}</span></p>
+        <p class="fine"><b class="logo" role="img" aria-label={site.brand}></b><span>{product.name} <span data-f="name">{w.name}</span> {product.volume}</span></p>
       </footer>
     </main>
     <p id="notice" role="status" hidden>{ui.loadFailed}</p>

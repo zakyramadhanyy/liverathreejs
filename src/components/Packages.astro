@@ -3,7 +3,7 @@
 // below: one switch for the number of bottles, four packages to buy.
 // The switch is two radios and CSS, so it also works before and without JavaScript.
 import { film } from '../content/product';
-import { checked, flavoursIn, packages, placesIn, ratio, shop, size, sizes } from '../content/packages';
+import { packages, placesIn, ratio, shop, size, sizes } from '../content/packages';
 const { packs } = film;
 const n = (v: number) => v.toFixed(2);
 ---
@@ -13,7 +13,7 @@ const n = (v: number) => v.toFixed(2);
     <fieldset data-reveal>
       <legend class="sr">{packs.choose}</legend>
       {sizes.map((s, i) => (
-        <label><input type="radio" name="paket" value={s.id} checked={i === 0} /><span>{s.name}<b>{s.bottles} botol</b></span></label>
+        <label><input type="radio" name="paket" value={s.id} checked={i === 0} /><span>{s.name}</span></label>
       ))}
     </fieldset>
   </header>
@@ -24,24 +24,29 @@ const n = (v: number) => v.toFixed(2);
           <div class="set">
             <img src={`/paket/${pack.id}.v1.webp`} alt="" width="1320" height="880" loading="lazy" decoding="async" />
             {placesIn(pack).map((b, i) => (
-              <img class:list={['bottle', b.half === null && 'extra']} style={`--x: ${n(b.x)}cqw; --half: ${n(b.half ?? b.x)}cqw; --y: ${n(-b.y)}cqw; --i: ${i}`} src={`/paket/${b.id}.v1.webp`} alt="" width="300" height="570" loading="lazy" decoding="async" />
+              <img class="bottle" style={`--x: ${n(b.x)}cqw; --y: ${n(-b.y)}cqw; --i: ${i}`} src={`/paket/${b.id}.v1.webp`} alt="" width="300" height="570" loading="lazy" decoding="async" />
             ))}
           </div>
         </div>
         <div class="about">
           <h3 class="cap">{packs.prefix} {pack.name}</h3>
-          <p class="count">{sizes.map((s) => <span class={`of-${s.id}`}>{s.name}, {s.bottles} botol 250 ml</span>)}</p>
-          <p class="inside"><b>{packs.flavours}</b> {flavoursIn(pack)}.</p>
+          <p class="count">
+            <span class="of-day">{pack.perDay} {packs.perDay}</span>
+            <span class="of-three">{pack.perDay * 3} botol, 3 hari</span>
+          </p>
+          <p class="inside"><b>{packs.flavours}</b> {pack.rasa}.</p>
           <p class="proof"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.5 6 .8-4.4 4.2 1.1 6L10 15.2l-5.3 2.9 1.1-6L1.4 7.9l6-.8z" /></svg><span class="sr">{packs.rating}</span>{pack.rating}<i></i>{pack.sold}</p>
         </div>
         <div class="deal">
-          <p><small>{packs.from}</small><strong>{pack.price}</strong>{pack.discount && <em>{pack.discount}</em>}</p>
+          <p class="price of-day"><small>{packs.day}</small><strong>{pack.price}</strong></p>
+          <p class="price of-three"><small>{packs.days}</small><strong>{pack.threeDays}</strong></p>
+          {pack.vegan && <p class="more of-day">{packs.vegan}: <b>{pack.vegan.price}</b></p>}
+          {pack.vegan && <p class="more of-three">{packs.vegan}: <b>{pack.vegan.threeDays}</b></p>}
           <a class="button dark" href={pack.url ?? shop} target="_blank" rel="noopener" aria-label={`${packs.buy}: ${packs.prefix} ${pack.name}`}>{packs.buy}</a>
         </div>
       </li>
     ))}
   </ul>
-  <p class="note">{packs.source(checked)}</p>
 </section>
 
 <style>
@@ -65,16 +70,14 @@ const n = (v: number) => v.toFixed(2);
     width: var(--w); height: var(--h); transform: translate(var(--x), var(--y));
     transition: transform 900ms var(--e-tuang) calc(var(--i) * 22ms), translate 800ms var(--e-tuang) calc(var(--i) * 45ms), opacity 450ms calc(var(--i) * 30ms);
   }
-  .packs:has([value='half']:checked) .bottle { transform: translate(var(--half), var(--y)); }
-  .packs:has([value='half']:checked) .extra { opacity: 0; translate: 0 -7cqw; }
   /* bottles are put on the shelf one after another when the package comes into view */
   :global(.motion) li:not(:global(.seen)) .bottle { opacity: 0; translate: 0 -9cqw; }
 
   .about { padding-left: 26px; display: grid; align-content: start; gap: 8px; font-size: var(--t-kecil); line-height: 1.4; }
   h3 { margin-bottom: 4px; font-size: clamp(1.2rem, 1.65vw, 1.75rem); }
   .count { font-weight: 600; }
-  .of-half, .packs:has([value='half']:checked) .of-basic { display: none; }
-  .packs:has([value='half']:checked) .of-half { display: inline; }
+  .packs .of-three, .packs:has([value='three']:checked) .of-day { display: none !important; }
+  .packs:has([value='three']:checked) .of-three { display: grid !important; }
   .inside { max-width: 30rem; font-size: 0.9375rem; }
   .inside b { font-weight: 650; }
   .proof { display: flex; align-items: center; gap: 7px; font-size: 0.9375rem; font-weight: 600; }
@@ -84,8 +87,8 @@ const n = (v: number) => v.toFixed(2);
   .deal p { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; gap: 2px 10px; }
   .deal small { grid-column: 1 / -1; justify-self: end; font-size: var(--t-mini); }
   .deal strong { font-size: clamp(1.5rem, 2.1vw, 2.2rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
-  .deal em { padding: 4px 8px; border-radius: 999px; background: var(--daun); color: var(--krem); font-size: var(--t-mini); font-style: normal; font-weight: 650; line-height: 1; }
-  .note { max-width: 46rem; margin: 8svh auto 0; text-align: center; font-size: var(--t-mini); line-height: 1.5; }
+  .deal .more { display: grid; grid-template-columns: 1fr; justify-items: end; gap: 2px; font-size: var(--t-mini); line-height: 1.4; text-align: right; }
+  .deal .more b { font-weight: 650; }
 
   @media (hover: hover) { .bottle:hover { translate: 0 -1.2cqw; transition-delay: 0s; transition-duration: 350ms; } }
   @media (prefers-reduced-motion: reduce) { .set > .bottle { transition: none; } }
@@ -103,8 +106,10 @@ const n = (v: number) => v.toFixed(2);
     .deal { grid-template-columns: 1fr auto; justify-items: stretch; align-items: end; }
     .deal p { justify-content: start; }
     .deal small { grid-column: 1; justify-self: start; }
-    .deal em { grid-area: 1 / 2; justify-self: end; }
+    .deal .more { display: grid; grid-template-columns: 1fr; justify-items: end; gap: 2px; font-size: var(--t-mini); line-height: 1.4; text-align: right; }
+  .deal .more b { font-weight: 650; }
     .deal strong { grid-column: 1 / -1; }
+    .deal .more { justify-items: start; text-align: left; grid-column: 1 / -1; }
     .button { padding-inline: 18px; white-space: nowrap; }
   }
 </style>

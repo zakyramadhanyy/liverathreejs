@@ -13,7 +13,7 @@ export const product = {
   delivery: null as string | null,
 };
 
-export const site = { url: 'https://livera.id/', brand: 'Livera' };
+export const site = { url: 'https://livera.id/', brand: 'Livera', app: 'https://app.livera.id/' };
 
 export const film = {
   hero: {
@@ -56,9 +56,8 @@ export const film = {
   peel: {
     top: 'Paket detox',
     eyebrow: 'Sekarang',
-    /** The numbers come from packages.json. */
-    word: (saving: string | null) => (saving ? `hemat ${saving}` : 'siap minum'),
-    body: (lowest: string) => ['Empat susunan rasa.', '12 atau 6 botol.', `Mulai ${lowest} di Shopee.`],
+        word: 'siap minum',
+    body: (lowest: string) => ['Empat susunan rasa.', 'Per hari atau tiga hari.', `Mulai ${lowest} per hari.`],
   },
   cards: {
     inside: 'Di dalam botol',
@@ -76,10 +75,10 @@ export const film = {
       { title: 'Minum selagi dingin.', body: 'Langsung dari botolnya.', src: 'minum', alt: 'Botol di antara es batu' },
     ],
   },
-  /** Pictures in public/galeri, made by scripts/gallery.py: 12 bottles of a Detox Basic package, or the 6 of Half Day. */
+  /** Pictures in public/galeri, made by scripts/gallery.py: pictures with 12 bottles of a Detox Basic package, or 6 (they were made before the packages were corrected). */
   posters: [
     { src: 'poster-1', wide: true, title: ['Dimulai', 'dari buah'], foot: 'Detox Basic, 12 botol', alt: 'Dua belas botol Paket Detox Basic Level 1 dalam dua baris, latar terakota' },
-    { src: 'poster-2', wide: false, title: null, foot: null, alt: 'Enam botol Paket Detox Half Day dari dekat, dalam dua baris' },
+    { src: 'poster-2', wide: false, title: null, foot: null, alt: 'Enam botol dari dekat, dalam dua baris' },
     { src: 'poster-3', wide: true, title: ['Selagi dingin'], foot: 'Kocok. Buka. Minum.', alt: 'Enam botol berjajar, latar biru tua' },
     { src: 'poster-4', wide: false, title: null, foot: null, alt: 'Dua belas botol Paket Detox Basic Level 2 berbaris menjauh dalam empat baris' },
     { src: 'poster-5', wide: true, title: ['Dua belas', 'botol'], foot: 'Paket Detox GERD Wanita', alt: 'Dua belas botol Paket Detox GERD Wanita dalam tiga baris, latar kuning' },
@@ -88,24 +87,23 @@ export const film = {
     eyebrow: 'Pesan',
     title: product.name,
     points: ['Tanpa tambahan gula', product.volume],
-    spec: [
-      ['Isi', product.volume],
-      ['Gula tambahan', 'Tidak ada'],
-    ],
   },
   packs: {
     title: ['Pilih', 'paketnya'],
-    body: 'Empat susunan rasa, dua pilihan jumlah.',
-    choose: 'Jumlah botol',
+    body: 'Empat susunan rasa, harga per hari atau untuk tiga hari.',
+    choose: 'Lama paket',
     prefix: 'Paket Detox',
     alt: 'Botol-botol di rak kayu: Paket Detox',
     flavours: 'Rasa:',
     rating: 'Rating ',
-    from: 'Mulai',
+    day: 'Per hari',
+    days: 'Untuk 3 hari',
+    vegan: 'Versi vegan',
+    perDay: 'botol per hari',
     buy: 'Beli di Shopee',
-    source: (date: string) => `Harga, potongan, rating, dan jumlah terjual dilihat di Shopee pada ${date} dan bisa berubah. Gambar menunjukkan contoh susunan. Harga tiap pilihan dan rasa yang dikirim mengikuti halaman produk di Shopee.`,
   },
-  end: { title: ['Besok pagi,', 'satu lagi?'], body: ['Satu botol di meja dapur,', 'sebelum hari dimulai.'] },
+  /** The closing: member and ordering are in the Livera app. */
+  end: { eyebrow: 'Livera App', title: ['Satu aplikasi', 'untuk member Livera'], body: 'Daftar sebagai member dan pesan produk Livera langsung dari aplikasi.', cta: 'Buka Livera App', host: 'app.livera.id' },
 };
 
 export const ui = {
@@ -135,7 +133,7 @@ export const ui = {
 /** Open items. Placeholders in use must never be presented as the real thing. */
 export const TODO = [
   'Price and order link of a single bottle',
-  'Detox packages: which flavours are in the 12 and the 6 (the shelves show an example), and the price of each size',
+  'Detox packages: which flavours are in the 10 and the 5 (the shelves show an example), and the price of each size',
   'Detox packages: product links on Shopee (the buttons open the shop), and prices kept up to date in packages.json',
   'Names and labels of three Level 1 bottles that are too small to read on the picture (level-1-a, -b, -c)',
   'Ingredients on the package pictures differ from the product photos (Summer Red, Orange Boost, Green Light); the photos are used',
