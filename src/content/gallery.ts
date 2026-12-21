@@ -9,5 +9,5 @@ export const gallery: { src: string; alt: string; name: string; line: string }[]
   { src: photo(3), alt: 'Botol Orange Boost di depan lima botol lainnya, latar hijau tua', name: 'Orange Boost', line: 'Bersama lima rasa lain.' },
   { src: photo(4), alt: 'Enam botol berbaris menjauh di atas latar kuning', name: 'Dari merah ke hijau', line: 'Summer Red sampai Green Glow.' },
   { src: photo(5), alt: 'Enam botol membuka seperti kipas di depan lingkaran krem', name: 'Enam warna', line: 'Tiap rasa punya warnanya sendiri.' },
-  { src: photo(6), alt: 'Dua baris botol, yang depan dekat dan terpotong bingkai, latar oranye', name: 'Paket Detox', line: 'Beli di Shopee.' },
+  { src: photo(6), alt: 'Dua baris botol, yang depan dekat dan terpotong bingkai, latar oranye', name: 'Paket Detox', line: 'Pesan lewat WhatsApp.' },
 ];

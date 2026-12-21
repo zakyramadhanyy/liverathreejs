@@ -1,6 +1,6 @@
 """Gallery pictures made from the bottle cut-outs and shelf in public/paket, so no 3D render.
-  1..6.v1.webp        the window of the 'siap dibawa' scene: the six bottles of Detox Half Day, arranged six ways
-  poster-1..5.v1.webp the strip that scrolls sideways: 12 bottles of a Detox Basic package, or 6 of Half Day
+  1..6.v1.webp        the window of the 'siap dibawa' scene: six bottles, arranged six ways
+  poster-1..5.v1.webp the strip that scrolls sideways: the 10 bottles of a package (the first five of each shelf row), or 6
 Usage: python scripts/gallery.py   (needs Pillow and numpy)"""
 import json, math, os
 import numpy as np
@@ -111,18 +111,18 @@ save(img, 6)
 
 # ---- the strip that scrolls sideways
 package = lambda id: next(p for p in data['packages'] if p['id'] == id)
-twelve = lambda id: package(id)['back'] + package(id)['front']
+ten = lambda id: package(id)['back'][:5] + package(id)['front'][:5]  # a package is 10 bottles, as on the shelf
 def spread(img, names, x0, x1, base, scale, turn=0.0):
     """A row of bottles with their centres evenly between x0 and x1."""
     for i, name in enumerate(names):
         put(img, name, x0 + (x1 - x0) * (i / max(1, len(names) - 1)), base, scale)
 
 
-# 1. twelve in two rows on terracotta, the title above them on the left
+# 1. ten in two rows of five on terracotta, the title above them on the left
 img = backdrop((176, 78, 48), (128, 44, 26), glow=(1000, 420, 700, (230, 130, 80)), horizon=560, size=(1440, 960))
-l1 = twelve('level-1')
-spread(img, l1[:6], 680, 1320, 650, 0.62)
-spread(img, l1[6:], 630, 1360, 960, 0.8)
+l1 = ten('level-1')
+spread(img, l1[:5], 700, 1300, 650, 0.62)
+spread(img, l1[5:], 650, 1340, 960, 0.8)
 save(img, 'poster-1')
 
 # 2. six close, in two rows of three
@@ -136,16 +136,23 @@ img = backdrop((20, 58, 92), (7, 22, 40), glow=(1020, 520, 520, (70, 130, 180)),
 spread(img, SIX, 640, 1360, 880, 0.82)
 save(img, 'poster-3')
 
-# 4. twelve seen from above the shelf: four rows receding, three bottles each
+# 4. ten seen from above the shelf: four rows receding, two and three bottles in turn
 img = backdrop((236, 214, 178), (198, 164, 122), glow=(360, 300, 520, (255, 240, 210)), horizon=330, dark=0.3, size=(720, 960))
-l2 = twelve('level-2')
-for row, (base, s_) in enumerate(((330, 0.5), (520, 0.62), (730, 0.76), (960, 0.92))):
-    spread(img, l2[row * 3:row * 3 + 3], 360 - 140 * s_ / 0.62 * 0.9, 360 + 140 * s_ / 0.62 * 0.9, base, s_)
+l2 = ten('level-2')
+start = 0
+for base, s_, n in ((330, 0.5, 2), (520, 0.62, 3), (730, 0.76, 2), (960, 0.92, 3)):
+    half = 140 * s_ / 0.62 * 0.9 * (n - 1) / 2  # the same gap between bottles in every row
+    spread(img, l2[start:start + n], 360 - half, 360 + half, base, s_)
+    start += n
 save(img, 'poster-4')
 
-# 5. twelve of GERD Wanita over yellow in three rows of four, the title above on the left
+# 5. ten of GERD Wanita over yellow in three rows of three, three and four, the title above on the left
 img = backdrop((226, 182, 62), (176, 128, 24), glow=(900, 460, 640, (255, 232, 150)), horizon=560, size=(1440, 960))
-gw = twelve('gerd-wanita')
-for k, (base, s_) in enumerate(((600, 0.56), (770, 0.7), (960, 0.86))):
-    spread(img, gw[k * 4:k * 4 + 4], 800 - 120 * s_ / 0.56, 1280 + 40 * s_ / 0.56, base, s_)
+gw = ten('gerd-wanita')
+start = 0
+for base, s_, n in ((600, 0.56, 3), (770, 0.7, 3), (960, 0.86, 4)):
+    x0, x1 = 800 - 120 * s_ / 0.56, 1280 + 40 * s_ / 0.56
+    step = (x1 - x0) / 3; mid = (x0 + x1) / 2  # the gap of a row of four, rows of three centred on it
+    spread(img, gw[start:start + n], mid - step * (n - 1) / 2, mid + step * (n - 1) / 2, base, s_)
+    start += n
 save(img, 'poster-5')

@@ -2,8 +2,8 @@
 // The detox packages, on the same cream as the opened skin above and in the same panels as the cards
 // below: one switch for the number of bottles, four packages to buy.
 // The switch is two radios and CSS, so it also works before and without JavaScript.
-import { film } from '../content/product';
-import { packages, placesIn, ratio, shop, size, sizes } from '../content/packages';
+import { film, order } from '../content/product';
+import { packages, placesIn, ratio, size, sizes } from '../content/packages';
 const { packs } = film;
 const n = (v: number) => v.toFixed(2);
 ---
@@ -42,24 +42,42 @@ const n = (v: number) => v.toFixed(2);
           <p class="price of-three"><small>{packs.days}</small><strong>{pack.threeDays}</strong></p>
           {pack.vegan && <p class="more of-day">{packs.vegan}: <b>{pack.vegan.price}</b></p>}
           {pack.vegan && <p class="more of-three">{packs.vegan}: <b>{pack.vegan.threeDays}</b></p>}
-          <a class="button dark" href={pack.url ?? shop} target="_blank" rel="noopener" aria-label={`${packs.buy}: ${packs.prefix} ${pack.name}`}>{packs.buy}</a>
+          {pack.vegan && <label class="veg"><input type="checkbox" data-vegan /><span>{packs.veganPick}</span></label>}
+          <a class="button dark" href={order.pack(pack.name, sizes[0]!.name, pack.price)} data-pack={pack.name} data-day={pack.price} data-three={pack.threeDays} data-vday={pack.vegan?.price} data-vthree={pack.vegan?.threeDays} target="_blank" rel="noopener" aria-label={`${packs.buy}: ${packs.prefix} ${pack.name}`}>{packs.buy}</a>
         </div>
       </li>
     ))}
   </ul>
 </section>
 
+<script>
+  // the order message names the length the visitor picked
+  import { order } from '../content/product';
+  import { sizes } from '../content/packages';
+  const radios = [...document.querySelectorAll<HTMLInputElement>('.packs input[name="paket"]')];
+  const write = () => {
+    const size = sizes.find((s) => s.id === radios.find((r) => r.checked)?.value) ?? sizes[0]!;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-pack]')) {
+      const vegan = !!a.closest('li')!.querySelector<HTMLInputElement>('[data-vegan]')?.checked;
+      const d = a.dataset, price = vegan ? (size.id === 'three' ? d.vthree : d.vday) : (size.id === 'three' ? d.three : d.day);
+      a.href = order.pack(d.pack!, size.name, price!, vegan);
+    }
+  };
+  for (const r of [...radios, ...document.querySelectorAll<HTMLInputElement>('[data-vegan]')]) r.addEventListener('change', write);
+  write();
+</script>
+
 <style>
   .packs { position: relative; z-index: 1; padding: 12svh calc(var(--margin) + 12px) 12svh var(--margin); background: var(--krem); color: var(--gelap); }
   header { display: flex; justify-content: space-between; align-items: end; gap: 24px; }
   header .cap { font-size: clamp(1.75rem, 3.3vw, 3.4rem); }
   fieldset { display: flex; gap: 4px; padding: 5px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--gelap) 9%, var(--krem)); }
-  label { position: relative; display: grid; border-radius: 999px; cursor: pointer; text-align: center; }
-  input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  label span { display: grid; gap: 3px; padding: 11px 30px; border-radius: inherit; font-size: var(--t-kecil); font-weight: 650; line-height: 1.15; transition: background-color 300ms, color 300ms; }
-  label b { font-size: var(--t-mini); font-weight: 500; opacity: 0.8; }
-  :checked + span { background: var(--gelap); color: var(--krem); }
-  :focus-visible + span { outline: 2px solid var(--gelap); outline-offset: 3px; }
+  fieldset label { position: relative; display: grid; border-radius: 999px; cursor: pointer; text-align: center; }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  fieldset label span { display: grid; gap: 3px; padding: 11px 30px; border-radius: inherit; font-size: var(--t-kecil); font-weight: 650; line-height: 1.15; transition: background-color 300ms, color 300ms; }
+  fieldset label b { font-size: var(--t-mini); font-weight: 500; opacity: 0.8; }
+  fieldset :checked + span { background: var(--gelap); color: var(--krem); }
+  fieldset :focus-visible + span { outline: 2px solid var(--gelap); outline-offset: 3px; }
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 5svh; }
   li { display: grid; grid-template-columns: 1fr auto; gap: 22px 28px; grid-template-rows: auto 1fr; padding-bottom: 26px; background: #f7dfc0; }
@@ -89,6 +107,8 @@ const n = (v: number) => v.toFixed(2);
   .deal strong { font-size: clamp(1.5rem, 2.1vw, 2.2rem); font-weight: 700; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
   .deal .more { display: grid; grid-template-columns: 1fr; justify-items: end; gap: 2px; font-size: var(--t-mini); line-height: 1.4; text-align: right; }
   .deal .more b { font-weight: 650; }
+  .veg { display: flex; align-items: center; gap: 8px; font-size: var(--t-mini); font-weight: 600; cursor: pointer; }
+  .veg input { width: 16px; height: 16px; margin: 0; accent-color: var(--gelap); cursor: pointer; }
 
   @media (hover: hover) { .bottle:hover { translate: 0 -1.2cqw; transition-delay: 0s; transition-duration: 350ms; } }
   @media (prefers-reduced-motion: reduce) { .set > .bottle { transition: none; } }
@@ -97,8 +117,8 @@ const n = (v: number) => v.toFixed(2);
     .packs { padding: 12svh var(--margin) 10svh; }
     header { display: grid; grid-template-columns: 1fr; }
     fieldset { width: 100%; }
-    label { flex: 1; }
-    label span { padding-inline: 8px; }
+    fieldset label { flex: 1; }
+    fieldset label span { padding-inline: 8px; }
     .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     li { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 20px; }
     .about, .deal { padding-inline: 18px; }
@@ -111,5 +131,6 @@ const n = (v: number) => v.toFixed(2);
     .deal strong { grid-column: 1 / -1; }
     .deal .more { justify-items: start; text-align: left; grid-column: 1 / -1; }
     .button { padding-inline: 18px; white-space: nowrap; }
+    .veg { align-self: center; }
   }
 </style>

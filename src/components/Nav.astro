@@ -1,5 +1,5 @@
 ---
-import { product, site, ui } from '../content/product';
+import { order, product, site, ui } from '../content/product';
 ---
 <header class="nav">
   <a class="brand" href="#awal" aria-label={`${site.brand}, ${product.name}`}><span class="logo" aria-hidden="true"></span></a>
@@ -13,7 +13,7 @@ import { product, site, ui } from '../content/product';
     </nav>
   </details>
 </header>
-<a class="tab" href="#paket"><span>{ui.orderTab}</span></a>
+<a class="tab" href={order.any} target="_blank" rel="noopener"><span>{ui.orderTab}</span></a>
 
 <style>
   .nav {

@@ -1,7 +1,6 @@
 ---
-import { product } from '../content/product';
-interface Props { label: string }
-// a bottle without a link of its own is bought in a package
-const href = product.orderUrl ?? '#paket';
+import { order } from '../content/product';
+interface Props { label: string; flavour: string }
+// flavour.ts writes the chosen flavour into the link when the visitor picks another
 ---
-<a class="button" href={href}>{Astro.props.label}</a>
+<a class="button" href={order.bottle(Astro.props.flavour)} target="_blank" rel="noopener" data-order-bottle>{Astro.props.label}</a>

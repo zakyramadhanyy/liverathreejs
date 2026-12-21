@@ -1,5 +1,6 @@
 // Puts one flavour on the page: words, pictures, colours, and the address, so a link keeps the choice.
 import { gallery } from '../content/gallery';
+import { order } from '../content/product';
 import { first, flavourOf, picture, pillsOf, themeOf, wordsOf, type Flavour, type Ingredient, type Word } from '../content/flavours';
 
 const root = document.documentElement;
@@ -34,6 +35,7 @@ export function dress(flavour: Flavour) {
     el.animate([{ opacity: 0, filter: 'blur(6px)' }, { filter: 'blur(0)' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700, easing: 'ease-out' });
   }
   for (const el of all('[data-f-label]')) el.setAttribute('aria-label', words.bottle);
+  for (const el of all<HTMLAnchorElement>('[data-order-bottle]')) el.href = order.bottle(words.name);
 
   const figures = fit(document.querySelector('.slides')!, 'figure', gallery.length);
   const thumbs = fit(document.querySelector('[data-thumbs]')!, 'img', gallery.length) as HTMLImageElement[];

@@ -167,8 +167,9 @@ html:not(.motion) .carry .docked { font-size: var(--t-judul); }
 .side-note { position: absolute; right: calc(var(--margin) + 18px); bottom: var(--margin); display: flex; align-items: baseline; gap: 22px; font-size: var(--t-mini); text-shadow: 0 1px 12px rgb(26 19 15 / 0.7); }
 .side-note b { font-size: var(--t-isi); font-weight: 600; letter-spacing: -0.02em; }
 /* on the left of the picture, clear of the row of bottles */
-.scale { position: absolute; left: calc(31.6vw + 28px); top: 13svh; display: grid; justify-items: center; gap: 10px; height: 38svh; grid-template-rows: auto 1fr auto; font-size: var(--t-mini); font-weight: 600; text-transform: uppercase; }
-.scale i { width: 4px; background: linear-gradient(var(--jus), #ffe6b8 34%, #52c7e6 64%, #1534a8); }
+.scale { position: absolute; left: calc(31.6vw + 28px); top: 13svh; display: grid; justify-items: center; gap: 10px; height: 38svh; grid-template-rows: 1fr auto; font-size: var(--t-mini); font-weight: 600; text-transform: uppercase; }
+/* cool to cold only: no warm end, so nobody reads it as a drink to serve warm */
+.scale i { width: 4px; background: linear-gradient(#b8ecf8, #52c7e6 45%, #1534a8); }
 .draft { display: none; }
 .motion .draft { position: absolute; inset: 0; display: grid; place-items: center; z-index: -1; visibility: hidden; }
 .sketches { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--merah); stroke-width: 1.5; opacity: 0.7; }
@@ -344,8 +345,8 @@ html.cut :is(main, #stage, .behind) { opacity: 0; }
   .step h2 + p { margin-top: 8px; }
   .step .cap { padding-top: 14px; font-size: 1.5rem; text-align: left; }
   .side-note { right: auto; left: var(--margin); bottom: auto; top: 80px; gap: 12px; }
-  .scale { left: var(--margin); right: auto; top: 116px; height: auto; width: min(62vw, 250px); grid-template: auto / auto 1fr auto; align-items: center; }
-  .scale i { width: 100%; height: 4px; background: linear-gradient(90deg, var(--jus), #ffe6b8 34%, #52c7e6 64%, #1534a8); }
+  .scale { left: var(--margin); right: auto; top: 116px; height: auto; width: min(62vw, 250px); grid-template: auto / 1fr auto; align-items: center; }
+  .scale i { width: 100%; height: 4px; background: linear-gradient(90deg, #b8ecf8, #52c7e6 45%, #1534a8); }
   .sketches { opacity: 0.45; }
   .wordmark { font-size: 26vw; }
   .shake .eyebrow { margin-top: 8px; }

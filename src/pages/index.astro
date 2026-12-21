@@ -139,7 +139,7 @@ const slides = gallery;
             const a = [0.06, 0.31, 0.6][i]!, b = [0.25, 0.47, 0.69][i]!;
             return <p class="side-note" data-t={`${a},${a + 0.04},${b},${b + 0.03}`}><span>{s.side}</span><b>{s.value}</b></p>;
           })}
-          <div class="scale" aria-hidden="true" data-t=".31,.36,.46,.5"><span>{kitchen.warm}</span><i></i><span>{kitchen.chilled}</span></div>
+          <div class="scale" aria-hidden="true" data-t=".31,.36,.46,.5"><i></i><span>{kitchen.chilled}</span></div>
 
           <div class="draft" aria-hidden="true" data-t=".55,.6,.955,.985">
             <svg class="sketches" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" data-t=".6,.68,.72,.78">
@@ -178,7 +178,7 @@ const slides = gallery;
             <div class="slider" data-t=".38,.46,.8,.88">
               <label for="cold-slider">{dew.slider}</label>
               <input id="cold-slider" type="range" min="0" max="100" value="100" />
-              <div aria-hidden="true"><span>{kitchen.warm}</span><span>{kitchen.chilled}</span></div>
+              <div aria-hidden="true"><span>{kitchen.room}</span><span>{kitchen.chilled}</span></div>
             </div>
           </div>
           <ScrollHint data-t=".3,.4,.8,.88" />
@@ -270,7 +270,7 @@ const slides = gallery;
             <p data-f="order">{w.order}</p>
             {product.price && <p class="price">{product.price}</p>}
             {product.delivery && <p>{product.delivery}</p>}
-            <OrderButton label={ui.orderNow} />
+            <OrderButton label={ui.orderNow} flavour={w.name} />
           </div>
           <ul class="buy-right" data-t=".46,.62,2,2"><li data-f="count">{w.count}</li>{order.points.map((x) => <li>{x}</li>)}</ul>
           <div class="turn" tabindex="0" role="img" aria-label={w.bottle} data-f-label></div>
